@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CEH Training | Cybersecurity Academy</title>
+    <title>CEH Training Dashboard</title>
 
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700;800&family=Cinzel:wght@700&display=swap');
+
         * {
             margin: 0;
             padding: 0;
@@ -19,14 +20,71 @@
 
         body {
             background: #020403;
-            color: #e8ffe8;
-            font-family: "Courier New", Courier, monospace;
+            color: #d1ffd6;
+            font-family: 'Fira Code', monospace;
             min-height: 100vh;
             overflow-x: hidden;
         }
 
         /* =========================
-           DIGITAL RAIN BACKGROUND
+           HIGH-VISIBILITY TOP BANNER
+        ========================== */
+
+        .top-banner {
+            width: 100%;
+            background: rgba(10, 0, 2, 0.95);
+            border-bottom: 2px solid #ff1e27;
+            padding: 12px 20px;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 25px rgba(255, 30, 39, 0.4);
+            position: relative;
+            z-index: 100;
+        }
+
+        .banner-prefix {
+            color: #00ff66;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.8);
+            background: rgba(0, 255, 102, 0.08);
+            padding: 4px 10px;
+            border: 1px solid rgba(0, 255, 102, 0.3);
+            border-radius: 4px;
+        }
+
+        .name-wrapper {
+            font-size: clamp(20px, 3.5vw, 28px);
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        #typed-name {
+            color: #ff1e27;
+            text-shadow: 
+                0 0 10px #ff1e27,
+                0 0 20px #ff1e27,
+                0 0 35px rgba(255, 30, 39, 0.8);
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 24px;
+            background: #ff1e27;
+            margin-left: 4px;
+            vertical-align: middle;
+            box-shadow: 0 0 12px #ff1e27;
+            animation: blink 0.6s infinite;
+        }
+
+        /* =========================
+           BACKGROUND MATRIX RAIN
         ========================== */
 
         #matrix {
@@ -36,7 +94,7 @@
             width: 100%;
             height: 100%;
             z-index: -3;
-            background: #020403;
+            background: #010202;
         }
 
         .matrix-overlay {
@@ -46,9 +104,9 @@
             pointer-events: none;
             background:
                 radial-gradient(
-                    circle at center,
-                    rgba(0, 20, 5, 0.35),
-                    rgba(0, 0, 0, 0.92) 75%
+                    circle at 50% 30%,
+                    rgba(0, 40, 15, 0.25),
+                    rgba(0, 0, 0, 0.95) 80%
                 );
         }
 
@@ -57,8 +115,7 @@
             inset: 0;
             z-index: -1;
             pointer-events: none;
-            opacity: 0.08;
-
+            opacity: 0.05;
             background: repeating-linear-gradient(
                 0deg,
                 transparent,
@@ -75,39 +132,42 @@
             position: sticky;
             top: 0;
             z-index: 50;
-
-            height: 70px;
-
+            height: 75px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-
             padding: 0 6%;
-
-            background: rgba(0, 0, 0, 0.88);
-            border-bottom: 1px solid rgba(0, 255, 80, 0.25);
-            backdrop-filter: blur(12px);
+            background: rgba(3, 8, 4, 0.85);
+            border-bottom: 1px solid rgba(0, 255, 102, 0.2);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
         }
 
         .logo {
-            font-size: 21px;
-            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
             color: #00ff66;
-            text-shadow:
-                0 0 5px #00ff66,
-                0 0 15px rgba(0, 255, 102, 0.5);
+            text-shadow: 0 0 12px rgba(0, 255, 102, 0.6);
         }
 
         .logo span {
-            color: #ff2020;
+            color: #ff1e27;
+            text-shadow: 0 0 12px rgba(255, 30, 39, 0.7);
         }
 
         .nav-status {
-            font-size: 12px;
+            font-size: 11px;
+            letter-spacing: 2px;
             color: #00ff66;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            padding: 6px 14px;
+            border: 1px solid rgba(0, 255, 102, 0.3);
+            background: rgba(0, 255, 102, 0.03);
+            border-radius: 20px;
         }
 
         .status-dot {
@@ -115,18 +175,13 @@
             height: 8px;
             background: #00ff66;
             border-radius: 50%;
-            box-shadow: 0 0 12px #00ff66;
-            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 10px #00ff66;
+            animation: pulse 1.8s infinite;
         }
 
         @keyframes pulse {
-            0%, 100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.3;
-            }
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.85); }
         }
 
         /* =========================
@@ -134,73 +189,63 @@
         ========================== */
 
         .hero {
-            min-height: 580px;
-
+            min-height: 75vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-
             text-align: center;
-            padding: 80px 20px 60px;
+            padding: 60px 20px 40px;
         }
 
         .terminal-tag {
-            color: #ff3030;
-            font-size: 14px;
-            margin-bottom: 22px;
-
-            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            color: #ff2a33;
+            font-size: 13px;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(255, 42, 51, 0.5);
+            border: 1px solid rgba(255, 42, 51, 0.3);
+            padding: 6px 16px;
+            background: rgba(255, 42, 51, 0.05);
         }
 
         .terminal-tag::before {
-            content: "> ";
+            content: "◆ ";
             color: #00ff66;
         }
 
         h1 {
-            font-size: clamp(48px, 9vw, 100px);
-            line-height: 0.95;
-            letter-spacing: 5px;
-
-            color: #f2fff4;
-
-            text-shadow:
-                0 0 5px #ffffff,
-                0 0 15px #00ff66,
-                0 0 35px rgba(0, 255, 102, 0.45);
+            font-size: clamp(40px, 7vw, 85px);
+            line-height: 1.1;
+            letter-spacing: 6px;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(0, 255, 102, 0.3);
         }
 
         h1 .red {
-            color: #ff2020;
-            text-shadow:
-                0 0 8px #ff2020,
-                0 0 25px rgba(255, 0, 0, 0.6);
+            color: #ff1e27;
+            text-shadow: 0 0 25px rgba(255, 30, 39, 0.8);
         }
 
         .hero-subtitle {
-            max-width: 760px;
-            margin-top: 28px;
-
-            color: #9cffb9;
-            font-size: 16px;
+            max-width: 720px;
+            margin-top: 24px;
+            color: #88ab8f;
+            font-size: 15px;
             line-height: 1.8;
+            letter-spacing: 0.5px;
         }
 
         .terminal-line {
             margin-top: 28px;
-
-            padding: 12px 20px;
-
-            border: 1px solid rgba(0, 255, 102, 0.35);
-            background: rgba(0, 20, 8, 0.65);
-
+            padding: 14px 28px;
+            border: 1px solid rgba(0, 255, 102, 0.3);
+            background: rgba(0, 15, 5, 0.7);
             color: #00ff66;
             font-size: 13px;
-
-            box-shadow:
-                0 0 20px rgba(0, 255, 102, 0.08),
-                inset 0 0 20px rgba(0, 255, 102, 0.03);
+            box-shadow: 0 0 25px rgba(0, 255, 102, 0.1);
+            backdrop-filter: blur(8px);
         }
 
         .cursor {
@@ -208,16 +253,12 @@
             width: 8px;
             height: 15px;
             background: #00ff66;
-            margin-left: 5px;
+            margin-left: 6px;
             vertical-align: middle;
             animation: blink 0.8s infinite;
         }
 
-        @keyframes blink {
-            50% {
-                opacity: 0;
-            }
-        }
+        @keyframes blink { 50% { opacity: 0; } }
 
         /* =========================
            BUTTONS
@@ -225,7 +266,7 @@
 
         .hero-buttons {
             display: flex;
-            gap: 15px;
+            gap: 20px;
             margin-top: 35px;
             flex-wrap: wrap;
             justify-content: center;
@@ -233,108 +274,92 @@
 
         .btn {
             display: inline-block;
-            padding: 14px 25px;
-
+            padding: 16px 32px;
             text-decoration: none;
             font-family: inherit;
-            font-weight: bold;
-
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 2px;
             border: 1px solid #00ff66;
             color: #00ff66;
-
-            background: rgba(0, 20, 5, 0.75);
-
-            transition: 0.25s ease;
-
-            box-shadow:
-                0 0 10px rgba(0, 255, 102, 0.12);
+            background: rgba(0, 20, 8, 0.6);
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            backdrop-filter: blur(5px);
         }
 
         .btn:hover {
             background: #00ff66;
             color: #000;
-
-            box-shadow:
-                0 0 10px #00ff66,
-                0 0 30px rgba(0, 255, 102, 0.5);
-
-            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(0, 255, 102, 0.6);
+            transform: translateY(-2px);
         }
 
         .btn-red {
-            border-color: #ff2020;
-            color: #ff3030;
+            border-color: #ff1e27;
+            color: #ff3840;
+            background: rgba(20, 0, 3, 0.6);
         }
 
         .btn-red:hover {
-            background: #ff2020;
+            background: #ff1e27;
             color: #000;
-
-            box-shadow:
-                0 0 10px #ff2020,
-                0 0 30px rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 30px rgba(255, 30, 39, 0.7);
         }
 
         /* =========================
-           MAIN
+           MAIN & MODULE GRID
         ========================== */
 
         main {
             width: 90%;
-            max-width: 1250px;
+            max-width: 1300px;
             margin: auto;
         }
 
         .section-header {
             text-align: center;
-            margin: 60px 0 35px;
+            margin: 70px 0 45px;
         }
 
         .section-header h2 {
             color: #00ff66;
-            font-size: 30px;
-
-            text-shadow:
-                0 0 10px rgba(0, 255, 102, 0.45);
+            font-size: 28px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
         }
 
         .section-header p {
             margin-top: 10px;
-            color: #78927e;
+            color: #65826a;
             font-size: 13px;
+            letter-spacing: 1px;
         }
-
-        /* =========================
-           MODULE GRID
-        ========================== */
 
         .modules {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
+            gap: 22px;
         }
+
+        /* =========================
+           MODULE CARD WITH LIVE CANVAS RAIN
+        ========================== */
 
         .module-card {
             position: relative;
-
-            min-height: 220px;
-            padding: 25px;
-
-            background:
-                linear-gradient(
-                    145deg,
-                    rgba(5, 15, 8, 0.96),
-                    rgba(0, 0, 0, 0.94)
-                );
-
-            border: 1px solid rgba(0, 255, 102, 0.22);
-
+            min-height: 250px;
+            padding: 30px 25px;
+            background: linear-gradient(160deg, rgba(8, 20, 12, 0.9) 0%, rgba(3, 5, 4, 0.95) 100%);
+            border: 1px solid rgba(0, 255, 102, 0.18);
+            border-radius: 4px;
+            cursor: pointer;
             overflow: hidden;
-
-            transition:
-                transform 0.25s ease,
-                border-color 0.25s ease,
-                box-shadow 0.25s ease;
+            transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .module-card::before {
@@ -342,59 +367,102 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 4px;
+            width: 3px;
             height: 100%;
+            background: linear-gradient(180deg, #ff1e27, #00ff66);
+            box-shadow: 0 0 12px #00ff66;
+            z-index: 2;
+        }
 
-            background: #00ff66;
+        .card-rain-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            z-index: 0;
+        }
 
-            box-shadow: 0 0 15px #00ff66;
+        .module-card:hover .card-rain-canvas {
+            opacity: 0.35;
+        }
+
+        .module-card-content {
+            position: relative;
+            z-index: 1;
         }
 
         .module-card:hover {
-            transform: translateY(-7px);
-
+            transform: translateY(-8px);
             border-color: #00ff66;
-
             box-shadow:
-                0 0 15px rgba(0, 255, 102, 0.15),
-                0 0 40px rgba(0, 255, 102, 0.08);
+                0 10px 30px rgba(0, 0, 0, 0.9),
+                0 0 25px rgba(0, 255, 102, 0.3),
+                inset 0 0 15px rgba(0, 255, 102, 0.1);
+        }
+
+        .module-card:hover h3 {
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 20px #00ff66;
+        }
+
+        .module-card:hover p {
+            color: #bdfcd0;
         }
 
         .module-number {
-            color: #ff2020;
-            font-size: 13px;
-            font-weight: bold;
-
+            color: #ff1e27;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
             margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 30, 39, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
-            text-shadow:
-                0 0 8px rgba(255, 0, 0, 0.6);
+        .module-number::after {
+            content: "[0101]";
+            font-size: 10px;
+            color: rgba(0, 255, 102, 0.4);
         }
 
         .module-card h3 {
-            color: #eaffed;
-            font-size: 20px;
+            color: #e2fce6;
+            font-size: 18px;
+            font-weight: 700;
             margin-bottom: 12px;
+            line-height: 1.3;
+            transition: color 0.3s ease;
         }
 
         .module-card p {
-            color: #7f9c87;
+            color: #6a8770;
             font-size: 12px;
             line-height: 1.7;
+            transition: color 0.3s ease;
         }
 
         .module-link {
             display: inline-block;
-            margin-top: 20px;
-
+            margin-top: 22px;
             color: #00ff66;
             text-decoration: none;
-            font-size: 12px;
-            font-weight: bold;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
         }
 
-        .module-link:hover {
+        .module-card:hover .module-link {
             color: #ffffff;
+            letter-spacing: 2.5px;
+            text-shadow: 0 0 8px #00ff66;
         }
 
         /* =========================
@@ -402,38 +470,27 @@
         ========================== */
 
         .roadmap-box {
-            margin: 55px 0;
-
-            padding: 35px;
-
-            border: 1px solid rgba(255, 32, 32, 0.4);
-
-            background:
-                linear-gradient(
-                    135deg,
-                    rgba(35, 0, 0, 0.7),
-                    rgba(0, 10, 5, 0.85)
-                );
-
+            margin: 70px 0;
+            padding: 45px 35px;
+            border: 1px solid rgba(255, 30, 39, 0.35);
+            background: linear-gradient(135deg, rgba(25, 3, 5, 0.85), rgba(3, 15, 8, 0.85));
             text-align: center;
-
-            box-shadow:
-                0 0 30px rgba(255, 0, 0, 0.05);
+            box-shadow: 0 0 35px rgba(255, 30, 39, 0.08);
+            position: relative;
+            backdrop-filter: blur(10px);
         }
 
         .roadmap-box h2 {
-            color: #ff3030;
-
-            text-shadow:
-                0 0 10px rgba(255, 0, 0, 0.5);
-
-            margin-bottom: 12px;
+            color: #ff2a33;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 42, 51, 0.6);
+            margin-bottom: 14px;
         }
 
         .roadmap-box p {
-            color: #9aa99d;
+            color: #8fa894;
             font-size: 13px;
-            margin-bottom: 25px;
+            margin-bottom: 28px;
         }
 
         /* =========================
@@ -441,438 +498,362 @@
         ========================== */
 
         footer {
-            margin-top: 80px;
-
-            padding: 35px 20px;
-
+            margin-top: 100px;
+            padding: 40px 20px;
             text-align: center;
-
             border-top: 1px solid rgba(0, 255, 102, 0.15);
-
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(2, 5, 3, 0.95);
         }
 
         footer .footer-title {
             color: #00ff66;
-            font-size: 15px;
-            margin-bottom: 10px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.4);
         }
 
         footer p {
-            color: #53635a;
+            color: #4a5c4e;
             font-size: 11px;
-            line-height: 1.7;
+            line-height: 1.8;
         }
 
         .warning {
-            color: #ff3030;
+            color: #ff3840;
+            margin-top: 6px;
         }
 
         /* =========================
            RESPONSIVE
         ========================== */
 
-        @media (max-width: 1000px) {
-            .modules {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        @media (max-width: 1100px) {
+            .modules { grid-template-columns: repeat(2, 1fr); }
         }
 
-        @media (max-width: 600px) {
-
-            nav {
-                padding: 0 20px;
-            }
-
-            .nav-status {
-                display: none;
-            }
-
-            .hero {
-                min-height: 520px;
-                padding-top: 60px;
-            }
-
-            h1 {
-                font-size: 50px;
-                letter-spacing: 2px;
-            }
-
-            .hero-subtitle {
-                font-size: 13px;
-            }
-
-            .modules {
-                grid-template-columns: 1fr;
-            }
-
-            .roadmap-box {
-                padding: 25px 18px;
-            }
+        @media (max-width: 650px) {
+            nav { padding: 0 20px; }
+            .nav-status { display: none; }
+            .hero { min-height: 60vh; padding-top: 40px; }
+            h1 { font-size: 36px; letter-spacing: 3px; }
+            .hero-subtitle { font-size: 13px; }
+            .modules { grid-template-columns: 1fr; }
+            .roadmap-box { padding: 30px 20px; }
+            .top-banner { flex-direction: column; gap: 6px; }
+            .typing-cursor { height: 20px; }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- DIGITAL RAIN -->
+    <!-- HIGH-VISIBILITY STATIC TOP BANNER -->
+    <div class="top-banner">
+        <span class="banner-prefix">OPERATOR:</span>
+        <div class="name-wrapper">
+            <span id="typed-name"></span><span class="typing-cursor"></span>
+        </div>
+    </div>
+
+    <!-- DIGITAL RAIN BACKGROUND CANVAS -->
     <canvas id="matrix"></canvas>
     <div class="matrix-overlay"></div>
     <div class="scanlines"></div>
 
-
     <!-- NAVIGATION -->
     <nav>
-
         <div class="logo">
-            <span>[</span> CEH <span>/</span> TRAINING <span>]</span>
+            <span>[</span> CEH <span>/</span> TRAINING DASHBOARD <span>]</span>
         </div>
-
         <div class="nav-status">
             <div class="status-dot"></div>
-            SYSTEM ONLINE
+            SYSTEM SECURE // ONLINE
         </div>
-
     </nav>
-
 
     <!-- HERO -->
     <section class="hero">
-
         <div class="terminal-tag">
-            CYBERSECURITY TRAINING ENVIRONMENT
+            LUXURY CYBERSECURITY ENVIRONMENT
         </div>
 
         <h1>
-            <span class="red">CEH</span>
-            TRAINING
+            <span class="red">CEH</span> TRAINING DASHBOARD
         </h1>
 
         <p class="hero-subtitle">
-            Welcome to your Certified Ethical Hacker training environment.
-            Explore the modules, follow the roadmap, and build practical
-            cybersecurity skills through structured learning.
+            Welcome to your elite Certified Ethical Hacker training environment.
+            Master advanced exploit methodologies, network scans, and security analysis through immersive, real-world modules.
         </p>
 
         <div class="terminal-line">
-            root@ceh-training:~$ ./start_learning.sh
+            root@ceh-dashboard:~$ ./initiate_exploit_environment.sh
             <span class="cursor"></span>
         </div>
 
         <div class="hero-buttons">
-
             <a href="Roadmap/" class="btn btn-red">
                 [ VIEW ROADMAP ]
             </a>
-
             <a href="#modules" class="btn">
                 [ EXPLORE MODULES ]
             </a>
-
         </div>
-
     </section>
-
 
     <!-- MAIN CONTENT -->
     <main>
-
         <div class="section-header" id="modules">
-
             <h2>// TRAINING MODULES</h2>
-
-            <p>
-                Select a module to begin your training
-            </p>
-
+            <p>Select any module card to initialize full target access</p>
         </div>
 
-
-        <!-- MODULES -->
+        <!-- MODULES GRID -->
         <section class="modules">
 
-
             <!-- MODULE 1 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_01
+            <div class="module-card" onclick="window.location.href='Module_1/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_01</div>
+                    <h3>Introduction to Ethical Hacking</h3>
+                    <p>Learn the fundamentals of ethical hacking, security frameworks, threat vectors, and attack methodologies.</p>
                 </div>
-
-                <h3>Introduction to Ethical Hacking</h3>
-
-                <p>
-                    Learn the fundamentals of ethical hacking,
-                    cybersecurity concepts, threats and attack
-                    methodologies.
-                </p>
-
-                <a href="Module_1/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_1/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
-
 
             <!-- MODULE 2 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_02
+            <div class="module-card" onclick="window.location.href='Module_2/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_02</div>
+                    <h3>Footprinting & Reconnaissance</h3>
+                    <p>Explore intelligence gathering, target identification, passive OSINT, and active reconnaissance techniques.</p>
                 </div>
-
-                <h3>Footprinting & Reconnaissance</h3>
-
-                <p>
-                    Explore information gathering, reconnaissance
-                    techniques and methods used to identify targets.
-                </p>
-
-                <a href="Module_2/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_2/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
-
 
             <!-- MODULE 3 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_03
+            <div class="module-card" onclick="window.location.href='Module_3/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_03</div>
+                    <h3>Scanning Networks</h3>
+                    <p>Master network discovery, port scanning, service enumeration, and firewall evasion tactics.</p>
                 </div>
-
-                <h3>Scanning Networks</h3>
-
-                <p>
-                    Understand network scanning, host discovery,
-                    port scanning and service enumeration.
-                </p>
-
-                <a href="Module_3/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_3/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
-
 
             <!-- MODULE 4 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_04
+            <div class="module-card" onclick="window.location.href='Module_4/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_04</div>
+                    <h3>Vulnerability Analysis</h3>
+                    <p>Detect, classify, and analyze security weaknesses and vulnerabilities within targeted networks.</p>
                 </div>
-
-                <h3>Vulnerability Analysis</h3>
-
-                <p>
-                    Learn how vulnerabilities are discovered,
-                    assessed and analyzed within authorized
-                    environments.
-                </p>
-
-                <a href="Module_4/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_4/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
-
 
             <!-- MODULE 5 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_05
+            <div class="module-card" onclick="window.location.href='Module_5/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_05</div>
+                    <h3>System Hacking</h3>
+                    <p>Study password cracking, privilege escalation, steganography, and covering tracks effectively.</p>
                 </div>
-
-                <h3>System Hacking</h3>
-
-                <p>
-                    Study authentication, system security,
-                    privilege concepts and ethical exploitation
-                    techniques.
-                </p>
-
-                <a href="Module_5/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_5/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
-
 
             <!-- MODULE 6 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_06
+            <div class="module-card" onclick="window.location.href='Module_6/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_06</div>
+                    <h3>Web & Network Security</h3>
+                    <p>Analyze web app vulnerabilities, SQL injections, XSS, sniffing, and session hijacking protocols.</p>
                 </div>
-
-                <h3>Web & Network Security</h3>
-
-                <p>
-                    Explore common web and network security
-                    concepts and techniques used by security
-                    professionals.
-                </p>
-
-                <a href="Module_6/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_6/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
-
 
             <!-- MODULE 7 -->
-            <div class="module-card">
-
-                <div class="module-number">
-                    MODULE_07
+            <div class="module-card" onclick="window.location.href='Module_7/'">
+                <canvas class="card-rain-canvas"></canvas>
+                <div class="module-card-content">
+                    <div class="module-number">MODULE_07</div>
+                    <h3>Practical Security</h3>
+                    <p>Apply security testing methodologies, hands-on lab exploits, and defensive architecture setups.</p>
                 </div>
-
-                <h3>Practical Security</h3>
-
-                <p>
-                    Apply your knowledge through practical
-                    cybersecurity concepts, tools and
-                    authorized security testing.
-                </p>
-
-                <a href="Module_7/" class="module-link">
-                    [ ACCESS MODULE ]
-                </a>
-
+                <a href="Module_7/" class="module-link">[ ACCESS MODULE → ]</a>
             </div>
 
-
         </section>
-
 
         <!-- ROADMAP -->
         <section class="roadmap-box">
-
-            <h2>// COURSE ROADMAP</h2>
-
-            <p>
-                Follow the complete training roadmap and syllabus
-                before starting your modules.
-            </p>
-
-            <a href="Roadmap/" class="btn btn-red">
-                [ OPEN SYLLABUS ]
-            </a>
-
+            <h2>// MASTER COURSE ROADMAP</h2>
+            <p>Review the full syllabus and certification trajectory before proceeding.</p>
+            <a href="Roadmap/" class="btn btn-red">[ OPEN SYLLABUS ]</a>
         </section>
-
     </main>
-
 
     <!-- FOOTER -->
     <footer>
-
-        <div class="footer-title">
-            &lt;/&gt; CEH TRAINING ENVIRONMENT
-        </div>
-
-        <p>
-            Learn. Practice. Secure.
-        </p>
-
-        <p class="warning">
-            For educational and authorized security testing purposes only.
-        </p>
-
+        <div class="footer-title">&lt;/&gt; CEH TRAINING DASHBOARD</div>
+        <p>Learn. Practice. Secure.</p>
+        <p class="warning">For educational and authorized security assessment purposes only.</p>
     </footer>
 
-
-    <!-- MATRIX DIGITAL RAIN -->
+    <!-- JAVASCRIPT ANIMATIONS -->
     <script>
+        /* =========================================
+           1. TOP BANNER TYPE & DELETE ANIMATION
+        ========================================= */
+        const textToType = "Hassan Minhal Raza";
+        const typedElement = document.getElementById("typed-name");
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingSpeed = 100;
+        const deletingSpeed = 60;
+        const delayBetween = 2500;
 
-        const canvas = document.getElementById("matrix");
-        const ctx = canvas.getContext("2d");
+        function typeLoop() {
+            const currentText = textToType.substring(0, charIndex);
+            typedElement.textContent = currentText;
 
-        let width;
-        let height;
-        let columns;
-        let drops;
-
-        const characters = "010101010101010101010101010101010101010101";
-
-        function resizeCanvas() {
-
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-
-            const fontSize = 15;
-
-            columns = Math.floor(width / fontSize);
-
-            drops = [];
-
-            for (let i = 0; i < columns; i++) {
-                drops[i] = Math.random() * -100;
+            if (!isDeleting && charIndex < textToType.length) {
+                charIndex++;
+                setTimeout(typeLoop, typingSpeed);
+            } else if (!isDeleting && charIndex === textToType.length) {
+                setTimeout(() => { isDeleting = true; typeLoop(); }, delayBetween);
+            } else if (isDeleting && charIndex > 0) {
+                charIndex--;
+                setTimeout(typeLoop, deletingSpeed);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                setTimeout(typeLoop, 500);
             }
         }
 
-        resizeCanvas();
+        typeLoop();
 
-        window.addEventListener("resize", resizeCanvas);
+        /* =========================================
+           2. MAIN BACKGROUND MATRIX RAIN (010101)
+        ========================================= */
+        const bgCanvas = document.getElementById("matrix");
+        const bgCtx = bgCanvas.getContext("2d");
 
+        let bgWidth, bgHeight, bgColumns, bgDrops;
+        const binaryChars = "01010101010101";
 
-        function drawMatrix() {
+        function initBgCanvas() {
+            bgWidth = bgCanvas.width = window.innerWidth;
+            bgHeight = bgCanvas.height = window.innerHeight;
+            const fontSize = 14;
+            bgColumns = Math.floor(bgWidth / fontSize);
+            bgDrops = [];
+            for (let i = 0; i < bgColumns; i++) {
+                bgDrops[i] = Math.random() * -100;
+            }
+        }
 
-            ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
-            ctx.fillRect(0, 0, width, height);
+        initBgCanvas();
+        window.addEventListener("resize", initBgCanvas);
 
-            const fontSize = 15;
+        function renderBgMatrix() {
+            bgCtx.fillStyle = "rgba(1, 3, 2, 0.1)";
+            bgCtx.fillRect(0, 0, bgWidth, bgHeight);
 
-            ctx.font = fontSize + "px Courier New";
+            const fontSize = 14;
+            bgCtx.font = fontSize + "px 'Fira Code', monospace";
 
-            for (let i = 0; i < drops.length; i++) {
-
-                const character =
-                    characters[
-                        Math.floor(
-                            Math.random() * characters.length
-                        )
-                    ];
-
+            for (let i = 0; i < bgDrops.length; i++) {
+                const char = binaryChars[Math.floor(Math.random() * binaryChars.length)];
                 const x = i * fontSize;
-                const y = drops[i] * fontSize;
+                const y = bgDrops[i] * fontSize;
 
-                /*
-                    Most characters are green.
-                    Some characters become red for
-                    the red/green hacker theme.
-                */
-
-                if (Math.random() > 0.94) {
-                    ctx.fillStyle = "#ff2020";
+                if (Math.random() > 0.92) {
+                    bgCtx.fillStyle = "#ff1e27";
                 } else {
-                    ctx.fillStyle = "#00ff66";
+                    bgCtx.fillStyle = "#00ff66";
                 }
 
-                ctx.globalAlpha = 0.55;
+                bgCtx.globalAlpha = 0.6;
+                bgCtx.fillText(char, x, y);
 
-                ctx.fillText(character, x, y);
-
-                ctx.globalAlpha = 1;
-
-                if (
-                    y > height &&
-                    Math.random() > 0.975
-                ) {
-                    drops[i] = 0;
+                if (y > bgHeight && Math.random() > 0.975) {
+                    bgDrops[i] = 0;
                 }
-
-                drops[i] += 0.45;
+                bgDrops[i] += 0.55;
             }
-
-            requestAnimationFrame(drawMatrix);
+            requestAnimationFrame(renderBgMatrix);
         }
 
-        drawMatrix();
+        renderBgMatrix();
 
+        /* =========================================
+           3. INNER CARD RUNNING BINARY RAIN ON HOVER
+        ========================================= */
+        const cards = document.querySelectorAll('.module-card');
+
+        cards.forEach(card => {
+            const cardCanvas = card.querySelector('.card-rain-canvas');
+            const cardCtx = cardCanvas.getContext('2d');
+            let animationFrameId;
+            let drops = [];
+
+            function resizeCardCanvas() {
+                cardCanvas.width = card.clientWidth;
+                cardCanvas.height = card.clientHeight;
+                const fontSize = 12;
+                const columns = Math.floor(cardCanvas.width / fontSize);
+                drops = [];
+                for (let i = 0; i < columns; i++) {
+                    drops[i] = Math.random() * -20;
+                }
+            }
+
+            resizeCardCanvas();
+
+            function drawCardRain() {
+                cardCtx.fillStyle = "rgba(0, 0, 0, 0.15)";
+                cardCtx.fillRect(0, 0, cardCanvas.width, cardCanvas.height);
+
+                const fontSize = 12;
+                cardCtx.font = fontSize + "px 'Fira Code', monospace";
+
+                for (let i = 0; i < drops.length; i++) {
+                    const char = (Math.random() > 0.2) ? "0" : "1";
+                    const x = i * fontSize;
+                    const y = drops[i] * fontSize;
+
+                    if (Math.random() > 0.85) {
+                        cardCtx.fillStyle = "#ff1e27";
+                    } else {
+                        cardCtx.fillStyle = "#00ff66";
+                    }
+
+                    cardCtx.fillText(char, x, y);
+
+                    if (y > cardCanvas.height && Math.random() > 0.95) {
+                        drops[i] = 0;
+                    }
+                    drops[i] += 0.8;
+                }
+                animationFrameId = requestAnimationFrame(drawCardRain);
+            }
+
+            card.addEventListener('mouseenter', () => {
+                resizeCardCanvas();
+                drawCardRain();
+            });
+
+            card.addEventListener('mouseleave', () => {
+                cancelAnimationFrame(animationFrameId);
+            });
+        });
     </script>
-
 </body>
 </html>
