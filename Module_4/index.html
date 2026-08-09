@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v13 | Module 04: Enumeration</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #030303;
+  --green: #00ff66;
+  --green-glow: rgba(0, 255, 102, 0.45);
+  --red: #ff2e2e;
+  --red-glow: rgba(255, 46, 46, 0.5);
+  --card-bg: rgba(14, 14, 20, 0.96);
+  --card-border: rgba(0, 255, 102, 0.35);
+  --text-main: #ffffff;
+  --text-muted: #d0d0d0;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(5, 5, 5, 0.75) 0%, rgba(2, 2, 2, 0.98) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION BAR --- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(5, 5, 5, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--green);
+  z-index: 999;
+}
+
+nav h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+nav ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+nav a:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* --- HERO PRESENTATION HEADER --- */
+.hero {
+  min-height: 55vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 30px;
+}
+
+.mod-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  color: var(--red);
+  background: rgba(255, 46, 46, 0.15);
+  border: 2px solid var(--red);
+  padding: 8px 24px;
+  border-radius: 30px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green-glow);
+  letter-spacing: 2px;
+  line-height: 1.25;
+}
+
+.hero p {
+  max-width: 900px;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.8;
+  color: #ffffff;
+  background: rgba(14, 14, 20, 0.92);
+  padding: 22px 30px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+}
+
+/* --- SECTIONS & TITLES --- */
+section {
+  padding: 70px 5%;
+}
+
+.section-title {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 45px;
+  text-align: center;
+  position: relative;
+  letter-spacing: 1px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 4px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 25px;
+}
+
+/* --- CARDS & HOVER ANIMATIONS --- */
+.card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: 14px;
+  border-left: 5px solid var(--green);
+  border-top: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+}
+
+.card.red-card {
+  border-left-color: var(--red);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--green-glow);
+  border-color: var(--green);
+}
+
+.card.red-card:hover {
+  box-shadow: 0 15px 35px var(--red-glow);
+  border-color: var(--red);
+}
+
+.card h3 {
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.card.red-card h3 {
+  color: var(--red);
+}
+
+.card p, .card ul {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card ul {
+  margin-left: 18px;
+  margin-top: 8px;
+}
+
+.click-hint {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* --- CODE COMMAND BOX --- */
+code.cmd {
+  background: #111;
+  color: var(--green);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* --- HIGH VISIBILITY TABLES --- */
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  text-align: left;
+}
+
+th, td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+th {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+tr:hover {
+  background: rgba(0, 255, 102, 0.08);
+  cursor: pointer;
+}
+
+/* --- DIAGRAM CONTAINERS --- */
+.diagram-box {
+  background: rgba(10, 10, 15, 0.95);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 35px var(--green-glow);
+}
+
+.diagram-node {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-node:hover {
+  filter: drop-shadow(0 0 12px var(--green));
+}
+
+/* --- MODAL POPUP FOCUS SYSTEM --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(16px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 25px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #0a0a0f;
+  border: 3px solid var(--green);
+  box-shadow: 0 0 60px var(--green-glow);
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 750px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 18px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.modal-body {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #e0e0e0;
+  margin-bottom: 25px;
+}
+
+.modal-btn {
+  padding: 12px 30px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 25px var(--green);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: #020202;
+  border-top: 2px solid var(--green);
+  color: #888;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  section { padding: 45px 3%; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <h2>MODULE 04</h2>
+  <ul>
+    <li><a href="#overview">Enumeration</a></li>
+    <li><a href="#netbios">NetBIOS</a></li>
+    <li><a href="#dns">DNS Basics</a></li>
+    <li><a href="#fqdn">FQDN & Hierarchy</a></li>
+    <li><a href="#records">DNS Records</a></li>
+    <li><a href="#dnsenum">DNS Enum</a></li>
+    <li><a href="#zonetransfer">Zone Transfer</a></li>
+  </ul>
+</nav>
+
+<!-- HERO PRESENTATION HEADER -->
+<section class="hero" id="overview">
+  <div class="mod-badge">CEH v13 Master Syllabus</div>
+  <h1>Module 04: Enumeration</h1>
+  <p>
+    Extracting active user accounts, network shares, NetBIOS names, system banners, Active Directory details, DNS records, and executing DNS Zone Transfers (AXFR/IXFR)[cite: 1].
+  </p>
+</section>
+
+<!-- ENUMERATION DEFINITION & GOALS -->
+<section>
+  <h2 class="section-title">Enumeration Overview</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Enumeration Definition', 'Definition: Enumeration is the process of extracting usernames, machine names, network resources, shares, and services from a system.\n\nIt involves active engagement with the target to gather useful data that can later be used in exploitation.')">
+      <h3>What is Enumeration?</h3>
+      <p>The active process of harvesting usernames, machine names, network shares, and active services directly from target hosts[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Key Goals of Enumeration', 'Key Goals of Enumeration:\n• Find valid usernames\n• Discover network shares\n• Identify system banners and software versions\n• Locate open ports & running services\n• Extract Active Directory details')">
+      <h3>Key Goals</h3>
+      <ul>
+        <li>Find valid usernames</li>
+        <li>Discover network shares</li>
+        <li>Identify system banners & versions</li>
+        <li>Locate open ports & running services</li>
+        <li>Extract Active Directory details</li>
+      </ul>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Real-World Example', 'Real-World Example:\nEnumeration is like ringing doorbells in an apartment building to see who answers.\n\nYou ask names, apartment numbers, and what\'s shared (like Wi-Fi or files). Unlike just watching from outside, here you interact to gather real data. Key step to map out targets before launching an attack.')">
+      <h3>Apartment Analogy</h3>
+      <p>Ringing doorbells in an apartment building to ask names, apartment numbers, and shared resources[cite: 1]. Active interaction rather than outside observation[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- NETBIOS ENUMERATION & TOOLS -->
+<section id="netbios">
+  <h2 class="section-title">NetBIOS Enumeration</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('What is NetBIOS?', 'NetBIOS (Network Basic Input/Output System) is a protocol that allows applications on different computers to communicate within a local area network (LAN). It is often used in Windows-based system environments to share files, printers, and services.\n\nWhy to Enumerate?\nAttackers can use NetBIOS enumeration to gather information about a target, like machine name, IP address, user names, and much more.')">
+      <h3>NetBIOS Protocol</h3>
+      <p>Protocol enabling LAN communication between Windows systems for file & printer sharing[cite: 1].</p>
+      <p style="margin-top:8px;"><strong style="color:var(--green)">Target Info:</strong> Machine names, domain details, logged-in usernames, shares[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Practical NetBIOS Tools', 'Tool: enum4linux\nGathers information from Linux/Windows SMB machines.\n\nCommands:\n• enum4linux -a 150.1.7.104\n• enum4linux -a 150.1.7.103\n\nAdditional Tools:\n• nmap -sV -v --script nbstat.nse 150.1.7.104\n• nmblookup -A 150.1.7.104\n• nbtscan 150.1.7.104')">
+      <h3>NetBIOS Commands & Tools</h3>
+      <code class="cmd">enum4linux -a 150.1.7.104</code>[cite: 1]<br>
+      <code class="cmd">enum4linux -a 150.1.7.103</code>[cite: 1]<br>
+      <code class="cmd">nmap -sV -v --script nbstat.nse 150.1.7.104</code>[cite: 1]<br>
+      <code class="cmd">nmblookup -A 150.1.7.104</code>[cite: 1]<br>
+      <code class="cmd">nbtscan 150.1.7.104</code>[cite: 1]
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- DNS BASICS & WHY WE NEED DNS -->
+<section id="dns">
+  <h2 class="section-title">Domain Name System (DNS) Fundamentals</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('What is DNS?', 'DNS is the Internet phonebook. It converts domain names (www.facebook.com) into IP addresses (e.g., 203.10.1.1).\n\nCore characteristics:\n• Core part of internet infrastructure\n• Uses a hierarchical naming structure\n• Without DNS, we would have to remember numerical IPs instead of names.')">
+      <h3>DNS: The Internet Phonebook</h3>
+      <p>Resolves human-readable domain names (<code style="color:var(--green)">www.facebook.com</code>) into computer-routable IP addresses (<code style="color:var(--green)">203.10.1.1</code>)[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Why Do We Need DNS?', 'Humans remember names, not numbers.\nComputers use IP addresses to communicate.\nDNS acts as a middleman to resolve names to addresses.\n\nExample:\nYou type: www.facebook.com\nDNS gives: 203.10.1.1')">
+      <h3>Why Do We Need DNS?</h3>
+      <p>Humans remember names; computers communicate via IP addresses[cite: 1]. DNS acts as the essential translator between humans and servers[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- FQDN COMPONENTS & DNS HIERARCHY DIAGRAMS -->
+<section id="fqdn">
+  <h2 class="section-title">FQDN Structure & DNS Hierarchy</h2>
+
+  <!-- FQDN DIAGRAM -->
+  <div class="diagram-box" onclick="openModal('FQDN Components Breakdown', 'Full URL Breakdown: https://www.exampledomain.com\n\n• Protocol: https://\n• Subdomain: www\n• Domain Name: exampledomain\n• Top-Level Domain (TLD): .com\n• Root Domain: exampledomain.com')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 22px;">Fully Qualified Domain Name (FQDN) Components</h3>
+    <p style="color: var(--text-muted); margin-bottom: 20px;">Anatomy of <span style="color:var(--green)">https://www.exampledomain.com</span></p>
+
+    <svg viewBox="0 0 850 160" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- Full URL Text -->
+      <text x="425" y="50" fill="#ffffff" font-family="Orbitron" font-size="28" font-weight="900" text-anchor="middle">
+        <tspan fill="#ff2e2e">https://</tspan><tspan fill="#00ff66">www.</tspan><tspan fill="#ffffff">exampledomain</tspan><tspan fill="#ff2e2e">.com</tspan>
+      </text>
+
+      <!-- Brackets & Labels -->
+      <!-- Protocol -->
+      <path d="M 80 70 L 80 90 L 190 90 L 190 70" fill="none" stroke="#ff2e2e" stroke-width="2"/>
+      <text x="135" y="115" fill="#ff2e2e" font-family="Poppins" font-size="13" text-anchor="middle">Protocol</text>
+
+      <!-- Subdomain -->
+      <path d="M 210 70 L 210 90 L 290 90 L 290 70" fill="none" stroke="#00ff66" stroke-width="2"/>
+      <text x="250" y="115" fill="#00ff66" font-family="Poppins" font-size="13" text-anchor="middle">Subdomain</text>
+
+      <!-- Domain Name -->
+      <path d="M 310 70 L 310 90 L 610 90 L 610 70" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <text x="460" y="115" fill="#ffffff" font-family="Poppins" font-size="13" text-anchor="middle">Domain Name</text>
+
+      <!-- TLD -->
+      <path d="M 630 70 L 630 90 L 760 90 L 760 70" fill="none" stroke="#ff2e2e" stroke-width="2"/>
+      <text x="695" y="115" fill="#ff2e2e" font-family="Poppins" font-size="13" text-anchor="middle">Top-Level Domain (TLD)</text>
+
+      <!-- Root Domain Bracket Below -->
+      <path d="M 310 130 L 310 145 L 760 145 L 760 130" fill="none" stroke="#00ff66" stroke-width="2" stroke-dasharray="4,4"/>
+      <text x="535" y="158" fill="#00ff66" font-family="Orbitron" font-size="11" text-anchor="middle">ROOT DOMAIN</text>
+    </svg>
+  </div>
+
+  <!-- DNS HIERARCHY TREE DIAGRAM -->
+  <div class="diagram-box" style="margin-top: 30px;" onclick="openModal('DNS Hierarchy Tree', 'DNS follows a inverted tree structure:\n\n1. Root Domain: \".\"\n2. Top-Level Domains (TLD): .com, .edu, .org, .net\n3. Second-Level Domains: google, apple, gmu, mit\n4. Third-Level Domains (Subdomains): www, mail, appleid, www2, giving, web, shass')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 22px;">Inverted DNS Hierarchy Tree</h3>
+    
+    <svg viewBox="0 0 900 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- ROOT -->
+      <g class="diagram-node">
+        <rect x="410" y="10" width="80" height="40" rx="6" fill="#1f0a0a" stroke="#ff2e2e" stroke-width="2"/>
+        <text x="450" y="35" fill="#ff2e2e" font-family="Orbitron" font-size="20" font-weight="900" text-anchor="middle">.</text>
+        <text x="350" y="35" fill="#888888" font-family="Orbitron" font-size="12" text-anchor="end">Root</text>
+      </g>
+
+      <!-- CONNECTORS ROOT TO TLD -->
+      <line x1="450" y1="50" x2="250" y2="100" stroke="#00ff66" stroke-width="2"/>
+      <line x1="450" y1="50" x2="650" y2="100" stroke="#00ff66" stroke-width="2"/>
+
+      <!-- TLDs -->
+      <g class="diagram-node">
+        <rect x="200" y="100" width="100" height="40" rx="6" fill="#0a1f10" stroke="#00ff66" stroke-width="2"/>
+        <text x="250" y="125" fill="#00ff66" font-family="Orbitron" font-size="15" text-anchor="middle">.com</text>
+        <text x="120" y="125" fill="#888888" font-family="Orbitron" font-size="12" text-anchor="end">Top Level Domains</text>
+      </g>
+
+      <g class="diagram-node">
+        <rect x="600" y="100" width="100" height="40" rx="6" fill="#0a1f10" stroke="#00ff66" stroke-width="2"/>
+        <text x="650" y="125" fill="#00ff66" font-family="Orbitron" font-size="15" text-anchor="middle">.edu</text>
+      </g>
+
+      <!-- CONNECTORS TLD TO SECOND LEVEL -->
+      <line x1="250" y1="140" x2="150" y2="190" stroke="#00ff66" stroke-width="2"/>
+      <line x1="250" y1="140" x2="350" y2="190" stroke="#00ff66" stroke-width="2"/>
+      <line x1="650" y1="140" x2="550" y2="190" stroke="#00ff66" stroke-width="2"/>
+      <line x1="650" y1="140" x2="750" y2="190" stroke="#00ff66" stroke-width="2"/>
+
+      <!-- SECOND LEVEL DOMAINS -->
+      <g class="diagram-node">
+        <rect x="100" y="190" width="100" height="35" rx="6" fill="#151520" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="150" y="213" fill="#ffffff" font-family="Poppins" font-size="13" text-anchor="middle">google</text>
+        <text x="20" y="213" fill="#888888" font-family="Orbitron" font-size="11" text-anchor="end">2nd Level</text>
+      </g>
+      <g class="diagram-node">
+        <rect x="300" y="190" width="100" height="35" rx="6" fill="#151520" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="350" y="213" fill="#ffffff" font-family="Poppins" font-size="13" text-anchor="middle">apple</text>
+      </g>
+      <g class="diagram-node">
+        <rect x="500" y="190" width="100" height="35" rx="6" fill="#151520" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="550" y="213" fill="#ffffff" font-family="Poppins" font-size="13" text-anchor="middle">gmu</text>
+      </g>
+      <g class="diagram-node">
+        <rect x="700" y="190" width="100" height="35" rx="6" fill="#151520" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="750" y="213" fill="#ffffff" font-family="Poppins" font-size="13" text-anchor="middle">mit</text>
+      </g>
+
+      <!-- CONNECTORS TO SUBDOMAINS -->
+      <line x1="150" y1="225" x2="100" y2="270" stroke="#888" stroke-width="1"/>
+      <line x1="150" y1="225" x2="200" y2="270" stroke="#888" stroke-width="1"/>
+      <line x1="350" y1="225" x2="300" y2="270" stroke="#888" stroke-width="1"/>
+      <line x1="350" y1="225" x2="400" y2="270" stroke="#888" stroke-width="1"/>
+
+      <!-- SUBDOMAINS -->
+      <g class="diagram-node">
+        <rect x="60" y="270" width="80" height="30" rx="4" fill="#0d1117" stroke="#00ff66" stroke-width="1"/>
+        <text x="100" y="290" fill="#00ff66" font-family="Poppins" font-size="11" text-anchor="middle">www</text>
+      </g>
+      <g class="diagram-node">
+        <rect x="160" y="270" width="80" height="30" rx="4" fill="#0d1117" stroke="#00ff66" stroke-width="1"/>
+        <text x="200" y="290" fill="#00ff66" font-family="Poppins" font-size="11" text-anchor="middle">mail</text>
+      </g>
+      <g class="diagram-node">
+        <rect x="260" y="270" width="80" height="30" rx="4" fill="#0d1117" stroke="#00ff66" stroke-width="1"/>
+        <text x="300" y="290" fill="#00ff66" font-family="Poppins" font-size="11" text-anchor="middle">www</text>
+      </g>
+      <g class="diagram-node">
+        <rect x="360" y="270" width="80" height="30" rx="4" fill="#0d1117" stroke="#00ff66" stroke-width="1"/>
+        <text x="400" y="290" fill="#00ff66" font-family="Poppins" font-size="11" text-anchor="middle">appleid</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- DNS RECORDS MATRIX TABLE -->
+<section id="records">
+  <h2 class="section-title">Core DNS Record Types</h2>
+
+  <div class="table-container" onclick="openModal('DNS Records Matrix', 'A: Maps domain to IPv4 address (example.com -> 192.0.2.1)\nAAAA: Maps domain to IPv6 address (example.com -> 2001:db8::1)\nMX: Mail exchange record (gmail.com -> mail.gmail.com)\nCNAME: Alias for another domain (blog.example.com -> www.example.com)\nNS: Name server for domain (example.com -> ns1.hosting.com)\nPTR: Reverse lookup IP to domain (1.2.0.192.in-addr.arpa -> example.com)\nSOA: Start of Authority (Primary NS: ns1.example.com)\nTXT: Holds text records (SPF, DKIM, DMARC, verification)\nCAA: Certificate Authority Authorization (example.com -> 0 issue \"letsencrypt.org\")')">
+    <table>
+      <thead>
+        <tr>
+          <th>Record Type</th>
+          <th>Purpose</th>
+          <th>Example Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td>Maps domain to IPv4 address</td><td><code class="cmd">example.com → 192.0.2.1</code></td></tr>
+        <tr><td>AAAA</td><td>Maps domain to IPv6 address</td><td><code class="cmd">example.com → 2001:db8::1</code></td></tr>
+        <tr><td>MX</td><td>Mail exchange server record</td><td><code class="cmd">gmail.com → mail.gmail.com</code></td></tr>
+        <tr><td>CNAME</td><td>Canonical Name (Alias for another domain)</td><td><code class="cmd">blog.example.com → www.example.com</code></td></tr>
+        <tr><td>NS</td><td>Authoritative Name Server for domain</td><td><code class="cmd">example.com → ns1.hosting.com</code></td></tr>
+        <tr><td>PTR</td><td>Pointer Record (Reverse lookup IP → domain)</td><td><code class="cmd">1.2.0.192.in-addr.arpa → example.com</code></td></tr>
+        <tr><td>SOA</td><td>Start of Authority (Zone parameters)</td><td><code class="cmd">Primary NS: ns1.example.com</code></td></tr>
+        <tr><td>TXT</td><td>Text record (SPF, DKIM, DMARC validation)</td><td><code class="cmd">v=spf1 include:_spf.google.com ~all</code></td></tr>
+        <tr><td>CAA</td><td>Certification Authority Authorization</td><td><code class="cmd">example.com → 0 issue "letsencrypt.org"</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- DNS ENUMERATION & TOOLS -->
+<section id="dnsenum">
+  <h2 class="section-title">DNS Enumeration Methods & Tools</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('DNS Enumeration Definition', 'DNS Enumeration is the process of collecting DNS records and information about a domain to map out its infrastructure, including subdomains, mail servers, name servers, and hidden hosts.\n\nGoals:\n• Discover target IP addresses\n• Locate MX mail servers\n• Identify Name Servers\n• Uncover hidden or forgotten services')">
+      <h3>What is DNS Enumeration?</h3>
+      <p>Collecting DNS records to build a comprehensive blueprint of target infrastructure, subdomains, mail gateways, and name servers[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('DNS Enumeration CLI Commands', 'Tools & Commands:\n\nNslookup:\nnslookup -type=mx example.com\n\nDig:\ndig example.com any\n\nHost:\nhost -t ns example.com\n\nDnsenum:\ndnsenum example.com\n\nNmap Zone Script:\nnmap -p 53 --script=dns-zone-transfer example.com\n\nDnsrecon:\ndnsrecon -d example.com')">
+      <h3>DNS Enumeration Commands</h3>
+      <code class="cmd">nslookup -type=mx example.com</code>[cite: 1]<br>
+      <code class="cmd">dig example.com any</code>[cite: 1]<br>
+      <code class="cmd">host -t ns example.com</code>[cite: 1]<br>
+      <code class="cmd">dnsenum example.com</code>[cite: 1]<br>
+      <code class="cmd">nmap -p 53 --script=dns-zone-transfer example.com</code>[cite: 1]<br>
+      <code class="cmd">dnsrecon -d example.com</code>[cite: 1]
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- DNS ZONE TRANSFER & DIAGRAM -->
+<section id="zonetransfer">
+  <h2 class="section-title">DNS Zone Transfers (AXFR/IXFR)</h2>
+
+  <div class="card" style="margin-bottom: 25px;" onclick="openModal('DNS Zone Transfer Overview', 'A zone transfer in DNS is the process of replicating a DNS zone file from a primary (master) DNS server to a secondary (slave) DNS server.\n\nPurpose: Ensures multiple servers can provide DNS resolution, increasing redundancy and fault tolerance.\n\nProtocols:\n• AXFR: Full Zone Transfer\n• IXFR: Incremental Zone Transfer\n\nSecurity Risk: If misconfigured to allow transfers to unauthorized IP addresses, an attacker can dump the ENTIRE internal DNS map of the target organization!')">
+    <h3>Zone Transfer Concept & Security Risk</h3>
+    <p>Replicating DNS zone databases between Primary (Master) and Secondary (Slave) DNS servers[cite: 1]. Uses <strong>AXFR</strong> (Full Transfer) or <strong>IXFR</strong> (Incremental Transfer)[cite: 1]. Misconfigurations allow attackers to download complete network maps[cite: 1]!</p>
+  </div>
+
+  <!-- ZONE TRANSFER FLOW DIAGRAM -->
+  <div class="diagram-box" onclick="openModal('Zone Transfer Execution Steps', 'Replication Steps:\n1. Primary DNS notifies Secondary DNS of changes\n2. Secondary requests AXFR/IXFR transfer\n3. Primary responds and DNS records are synchronized across servers.\n\nAttack Commands:\n• host -t ns zonetransfer.me\n• host -l zonetransfer.me nsztm1.digi.ninja\n• dig zonetransfer.me -t ns\n• dig axfr zonetransfer.me @nsztm1.digi.ninja.')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 22px;">Zone Transfer Replication Process</h3>
+
+    <svg viewBox="0 0 850 200" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- Primary DNS Server -->
+      <g class="diagram-node">
+        <rect x="50" y="40" width="180" height="120" rx="10" fill="#0d1a12" stroke="#00ff66" stroke-width="2"/>
+        <text x="140" y="80" fill="#00ff66" font-family="Orbitron" font-size="16" font-weight="900" text-anchor="middle">Primary DNS</text>
+        <text x="140" y="105" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">(Master Server)</text>
+        <circle x="140" y="130" r="10" fill="#00ff66"/>
+      </g>
+
+      <!-- Secondary DNS Server -->
+      <g class="diagram-node">
+        <rect x="620" y="40" width="180" height="120" rx="10" fill="#0d1a12" stroke="#00ff66" stroke-width="2"/>
+        <text x="710" y="80" fill="#00ff66" font-family="Orbitron" font-size="16" font-weight="900" text-anchor="middle">Secondary DNS</text>
+        <text x="710" y="105" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">(Slave Server)</text>
+        <circle x="710" y="130" r="10" fill="#00ff66"/>
+      </g>
+
+      <!-- ARROWS AND LABELS -->
+      <!-- Top Arrow: Notifies -->
+      <path d="M 230 65 L 620 65" stroke="#00ff66" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="425" y="55" fill="#00ff66" font-family="Poppins" font-size="12" text-anchor="middle">1. Notifies / Zone Update</text>
+
+      <!-- Middle Arrow: AXFR/IXFR Request -->
+      <path d="M 620 100 L 230 100" stroke="#ff2e2e" stroke-width="2"/>
+      <text x="425" y="92" fill="#ff2e2e" font-family="Orbitron" font-size="13" font-weight="bold" text-anchor="middle">2. AXFR / IXFR Transfer Request</text>
+
+      <!-- Bottom Arrow: Synced -->
+      <path d="M 230 135 L 620 135" stroke="#00ff66" stroke-width="2"/>
+      <text x="425" y="155" fill="#00ff66" font-family="Poppins" font-size="12" text-anchor="middle">3. DNS Zone Records Synchronized</text>
+    </svg>
+
+    <!-- COMMANDS FOR ZONE TRANSFER -->
+    <div class="grid" style="margin-top: 25px; text-align: left;">
+      <div class="card">
+        <h3>Host Tool AXFR Command</h3>
+        <code class="cmd">host -t ns zonetransfer.me</code>[cite: 1]<br>
+        <code class="cmd">host -l zonetransfer.me nsztm1.digi.ninja</code>[cite: 1]
+      </div>
+
+      <div class="card red-card">
+        <h3>DIG Tool AXFR Command</h3>
+        <code class="cmd">dig zonetransfer.me -t ns</code>[cite: 1]<br>
+        <code class="cmd">dig axfr zonetransfer.me @nsztm1.digi.ninja</code>[cite: 1]
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL POPUP CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description...</div>
+    <button class="modal-btn" onclick="closeModal()">Close Focus View</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Hassan Minhal Raza</span> | CEH v13 Complete Module 04 Guide
+</footer>
+
+<script>
+// --- MATRIX CANVAS ANIMATION (RED & GREEN SYMBOLS) ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(3, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillStyle = (i % 5 === 0) ? "#ff2e2e" : "#00ff66";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// --- MODAL POPUP FOCUS LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.innerText = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>

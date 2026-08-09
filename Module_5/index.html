@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v13 | Module 05: Vulnerability Analysis</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #030303;
+  --green: #00ff66;
+  --green-glow: rgba(0, 255, 102, 0.45);
+  --red: #ff2e2e;
+  --red-glow: rgba(255, 46, 46, 0.5);
+  --card-bg: rgba(14, 14, 20, 0.96);
+  --card-border: rgba(0, 255, 102, 0.35);
+  --text-main: #ffffff;
+  --text-muted: #d0d0d0;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(5, 5, 5, 0.75) 0%, rgba(2, 2, 2, 0.98) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION BAR --- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(5, 5, 5, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--green);
+  z-index: 999;
+}
+
+nav h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+nav ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+nav a:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* --- HERO PRESENTATION HEADER --- */
+.hero {
+  min-height: 55vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 30px;
+}
+
+.mod-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  color: var(--red);
+  background: rgba(255, 46, 46, 0.15);
+  border: 2px solid var(--red);
+  padding: 8px 24px;
+  border-radius: 30px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green-glow);
+  letter-spacing: 2px;
+  line-height: 1.25;
+}
+
+.hero p {
+  max-width: 900px;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.8;
+  color: #ffffff;
+  background: rgba(14, 14, 20, 0.92);
+  padding: 22px 30px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+}
+
+/* --- SECTIONS & TITLES --- */
+section {
+  padding: 70px 5%;
+}
+
+.section-title {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 45px;
+  text-align: center;
+  position: relative;
+  letter-spacing: 1px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 4px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 25px;
+}
+
+/* --- CARDS & HOVER ANIMATIONS --- */
+.card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: 14px;
+  border-left: 5px solid var(--green);
+  border-top: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+}
+
+.card.red-card {
+  border-left-color: var(--red);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--green-glow);
+  border-color: var(--green);
+}
+
+.card.red-card:hover {
+  box-shadow: 0 15px 35px var(--red-glow);
+  border-color: var(--red);
+}
+
+.card h3 {
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.card.red-card h3 {
+  color: var(--red);
+}
+
+.card p, .card ul {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card ul {
+  margin-left: 18px;
+  margin-top: 8px;
+}
+
+.click-hint {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* --- CODE COMMAND BOX --- */
+code.cmd {
+  background: #111;
+  color: var(--green);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* --- HIGH VISIBILITY TABLES --- */
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  text-align: left;
+}
+
+th, td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+th {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+tr:hover {
+  background: rgba(0, 255, 102, 0.08);
+  cursor: pointer;
+}
+
+/* --- DIAGRAM CONTAINERS --- */
+.diagram-box {
+  background: rgba(10, 10, 15, 0.95);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 35px var(--green-glow);
+}
+
+.diagram-node {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-node:hover {
+  filter: drop-shadow(0 0 12px var(--green));
+}
+
+/* --- MODAL POPUP FOCUS SYSTEM --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(16px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 25px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #0a0a0f;
+  border: 3px solid var(--green);
+  box-shadow: 0 0 60px var(--green-glow);
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 750px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 18px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.modal-body {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #e0e0e0;
+  margin-bottom: 25px;
+}
+
+.modal-btn {
+  padding: 12px 30px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 25px var(--green);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: #020202;
+  border-top: 2px solid var(--green);
+  color: #888;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  section { padding: 45px 3%; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <h2>MODULE 05</h2>
+  <ul>
+    <li><a href="#intro">Vulnerability</a></li>
+    <li><a href="#analogy">Roof Analogy</a></li>
+    <li><a href="#cve">CVE Format</a></li>
+    <li><a href="#cvss">CVSS Scores</a></li>
+    <li><a href="#cwe">CWE vs CVE</a></li>
+    <li><a href="#tools">Scanners</a></li>
+    <li><a href="#nikto">Nikto Lab</a></li>
+    <li><a href="#owasp">OWASP ZAP</a></li>
+  </ul>
+</nav>
+
+<!-- HERO PRESENTATION HEADER -->
+<section class="hero" id="intro">
+  <div class="mod-badge">CEH v13 Master Syllabus</div>
+  <h1>Module 05: Vulnerability Analysis</h1>
+  <p>
+    Identifying system weaknesses, understanding CVE/CVSS/CWE standards, running Nmap vulnerability scripts, leveraging SearchSploit, and performing web assessments using Nikto, OWASP ZAP, and AI assistance[cite: 1].
+  </p>
+</section>
+
+<!-- VULNERABILITY DEFINITION & COMMON TYPES -->
+<section>
+  <h2 class="section-title">What Is a Vulnerability?</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Vulnerability Definition', 'Definition: In cyber security, a vulnerability is a weakness in a system, software, or network that can be exploited by a malicious actor (attacker) to gain unauthorized access, cause harm, or disrupt operations.')">
+      <h3>Vulnerability Core Concept</h3>
+      <p>A weakness in system design, software, or network configuration that allows attackers to gain unauthorized access or cause harm[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Common Vulnerability Types', 'Common Types:\n• Design flaw: Flaw in system architecture\n• Software bugs: Error in software code that can be exploited\n• Configuration Error: Incorrect setting leaving system exposed\n• Weak password: Easily guessable password\n• Outdated software: System without latest security patches\n• Social Engineering: Attacker uses human emotion (fear/urgency) to trick target')">
+      <h3>Common Flaw Categories</h3>
+      <ul>
+        <li><strong>Design Flaw:</strong> Structural architecture flaw[cite: 1]</li>
+        <li><strong>Software Bugs:</strong> Code errors subject to exploitation[cite: 1]</li>
+        <li><strong>Configuration Errors:</strong> Exposed system settings[cite: 1]</li>
+        <li><strong>Weak Passwords:</strong> Easily guessable credentials[cite: 1]</li>
+        <li><strong>Outdated Software:</strong> Unpatched systems[cite: 1]</li>
+        <li><strong>Social Engineering:</strong> Human manipulation[cite: 1]</li>
+      </ul>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- THE ROOF ANALOGY DIAGRAM -->
+<section id="analogy">
+  <h2 class="section-title">Vulnerability Terminology Analogy</h2>
+
+  <div class="diagram-box" onclick="openModal('Roof Analogy Breakdown', '• Hole in Roof = Vulnerability\n• Finding a hole in your roof = Vulnerability Assessment\n• Figuring out how big the hole is, potential rain damage (impact), and how to fix it = Vulnerability Analysis\n• Fixing the hole, checking for other holes, and maintaining the roof regularly = Vulnerability Management')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 22px;">The Roof Leak Analogy</h3>
+    <p style="color: var(--text-muted); margin-bottom: 25px;">Understanding Assessment vs Analysis vs Management[cite: 1]</p>
+
+    <svg viewBox="0 0 850 200" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vulnerability -->
+      <g class="diagram-node">
+        <rect x="20" y="40" width="180" height="120" rx="10" fill="#250808" stroke="#ff2e2e" stroke-width="2"/>
+        <text x="110" y="70" fill="#ff2e2e" font-family="Orbitron" font-size="14" font-weight="900" text-anchor="middle">Vulnerability</text>
+        <text x="110" y="100" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">"Hole in Roof"</text>
+      </g>
+
+      <!-- Assessment -->
+      <g class="diagram-node">
+        <rect x="230" y="40" width="180" height="120" rx="10" fill="#0d1f12" stroke="#00ff66" stroke-width="2"/>
+        <text x="320" y="70" fill="#00ff66" font-family="Orbitron" font-size="13" font-weight="700" text-anchor="middle">Assessment</text>
+        <text x="320" y="100" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">"Finding the Hole"</text>
+      </g>
+
+      <!-- Analysis -->
+      <g class="diagram-node">
+        <rect x="440" y="40" width="180" height="120" rx="10" fill="#0d1f12" stroke="#00ff66" stroke-width="2"/>
+        <text x="530" y="70" fill="#00ff66" font-family="Orbitron" font-size="13" font-weight="700" text-anchor="middle">Analysis</text>
+        <text x="530" y="100" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">"Measuring Impact"</text>
+        <text x="530" y="120" fill="#aaaaaa" font-family="Poppins" font-size="10" text-anchor="middle">& How to Fix It</text>
+      </g>
+
+      <!-- Management -->
+      <g class="diagram-node">
+        <rect x="650" y="40" width="180" height="120" rx="10" fill="#0d1f12" stroke="#00ff66" stroke-width="2"/>
+        <text x="740" y="70" fill="#00ff66" font-family="Orbitron" font-size="13" font-weight="700" text-anchor="middle">Management</text>
+        <text x="740" y="100" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">"Patching & Maintenance"</text>
+        <text x="740" y="120" fill="#aaaaaa" font-family="Poppins" font-size="10" text-anchor="middle">Continuous Care</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- CVE & FORMAT BREAKDOWN -->
+<section id="cve">
+  <h2 class="section-title">Common Vulnerabilities and Exposures (CVE)</h2>
+
+  <div class="grid" style="margin-bottom:25px;">
+    <div class="card" onclick="openModal('CVE Overview & Components', 'CVE is a standardized identifier for known cybersecurity vulnerabilities.\n\nComponents:\n• CVE Identifier\n• Description & Vulnerability Type\n• Affected Products and Versions\n• Severity and Impact (CVSS)\n• References, Links & Advisories (NVD)\n• Solutions, Patch Info & Mitigation Status')">
+      <h3>CVE Standardization</h3>
+      <p>Standardized identifier allowing security professionals to track, describe, and mitigate known vulnerabilities[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('CVE Format Structure', 'CVE Format: CVE-YYYY-NNNNN\n\n• YYYY: Year of publication (e.g., 2023)\n• NNNNN: Unique sequence number (4 or more digits)\n\nExample: CVE-2023-23397 (Microsoft Office Outlook Privilege Escalation Vulnerability)')">
+      <h3>CVE Identifier Format</h3>
+      <p>Syntax: <code class="cmd">CVE-YYYY-NNNNN</code>[cite: 1]</p>
+      <p style="margin-top:8px;">• <strong>YYYY:</strong> Year of publication[cite: 1]<br>• <strong>NNNNN:</strong> Unique sequence number[cite: 1]</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+
+  <!-- CVE DIAGRAM -->
+  <div class="diagram-box" onclick="openModal('CVE Example Breakdown', 'CVE-2023-23397:\nAcronym: CVE\nYear: 2023\nUnique Identifier: 23397\nTarget: Microsoft Office Outlook Privilege Escalation Vulnerability')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 24px;">CVE ID Diagram Example</h3>
+    
+    <svg viewBox="0 0 750 140" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- CVE Text -->
+      <text x="180" y="65" fill="#0099ff" font-family="Orbitron" font-size="42" font-weight="900" text-anchor="middle">CVE</text>
+      <text x="250" y="65" fill="#ffffff" font-family="Orbitron" font-size="42" font-weight="900" text-anchor="middle">-</text>
+      <text x="350" y="65" fill="#ffaa00" font-family="Orbitron" font-size="42" font-weight="900" text-anchor="middle">2023</text>
+      <text x="450" y="65" fill="#ffffff" font-family="Orbitron" font-size="42" font-weight="900" text-anchor="middle">-</text>
+      <text x="570" y="65" fill="#ff2e2e" font-family="Orbitron" font-size="42" font-weight="900" text-anchor="middle">23397</text>
+
+      <!-- Brackets & Labels -->
+      <path d="M 120 80 L 120 95 L 240 95 L 240 80" fill="none" stroke="#0099ff" stroke-width="2"/>
+      <text x="180" y="118" fill="#0099ff" font-family="Poppins" font-size="12" text-anchor="middle">Acronym</text>
+
+      <path d="M 290 80 L 290 95 L 410 95 L 410 80" fill="none" stroke="#ffaa00" stroke-width="2"/>
+      <text x="350" y="118" fill="#ffaa00" font-family="Poppins" font-size="12" text-anchor="middle">Year</text>
+
+      <path d="M 480 80 L 480 95 L 660 95 L 660 80" fill="none" stroke="#ff2e2e" stroke-width="2"/>
+      <text x="570" y="118" fill="#ff2e2e" font-family="Poppins" font-size="12" text-anchor="middle">Unique ID Number</text>
+    </svg>
+  </div>
+</section>
+
+<!-- CVSS SEVERITY SCORE TABLE -->
+<section id="cvss">
+  <h2 class="section-title">Common Vulnerability Scoring System (CVSS)</h2>
+
+  <div class="table-container" onclick="openModal('CVSS Scoring Matrix', 'CVSS provides a numerical score (0.0 to 10.0) indicating severity based on exploitability, impact on confidentiality, integrity, and availability.\n\nScore Ranges:\n• 0.0: None (White) - Negligible impact\n• 0.1 - 3.9: Low (Green) - Minor impact, low risk\n• 4.0 - 6.9: Medium (Yellow) - Moderate impact\n• 7.0 - 8.9: High (Orange) - Serious impact, high exploitation risk\n• 9.0 - 10.0: Critical (Red) - Severe impact, easily exploitable')">
+    <table>
+      <thead>
+        <tr>
+          <th>CVSS Score Range</th>
+          <th>Severity Level</th>
+          <th>Color Indicator</th>
+          <th>Impact Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>0.0</td><td>None</td><td style="color:#ffffff;">White</td><td>No impact; purely informational or negligible[cite: 1]</td></tr>
+        <tr><td>0.1 – 3.9</td><td>Low</td><td style="color:#55ff55;">Green</td><td>Minor security impact; low risk of exploitation[cite: 1]</td></tr>
+        <tr><td>4.0 – 6.9</td><td>Medium</td><td style="color:#ffff55;">Yellow</td><td>Moderate impact; exploitable but not easily[cite: 1]</td></tr>
+        <tr><td>7.0 – 8.9</td><td>High</td><td style="color:#ffaa00;">Orange</td><td>Serious impact; high chance of exploitation[cite: 1]</td></tr>
+        <tr><td>9.0 – 10.0</td><td>Critical</td><td style="color:#ff2e2e; font-weight:bold;">Red</td><td>Severe impact; easily exploitable and damaging[cite: 1]</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CWE & RELATIONSHIP WITH CVE -->
+<section id="cwe">
+  <h2 class="section-title">Common Weakness Enumeration (CWE)</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('CWE Definition', 'CWE is a list of common software flaws or weaknesses. It helps developers identify coding mistakes to avoid creating vulnerabilities in software development.')">
+      <h3>What is CWE?</h3>
+      <p>A community-developed list of common software flaw types and architectural weaknesses[cite: 1]. Used by developers to avoid coding errors[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Relationship: CVE vs CWE', 'CVE = What is the problem? (Specific instance of vulnerability in product)\nCWE = Why does the problem exist? (Underlying developer flaw/weakness)\n\nExample:\nCVE-2023-12345 maps to CWE-120 (Buffer Overflow weakness).')">
+      <h3>CVE vs CWE Relationship</h3>
+      <p>• <strong>CVE:</strong> What is the problem? (Specific vulnerability)[cite: 1]<br>• <strong>CWE:</strong> Why does the problem exist? (Underlying weakness)[cite: 1]</p>
+      <p style="margin-top:6px;"><strong style="color:var(--green)">Example:</strong> CVE-2023-12345 maps to CWE-120 (Buffer Overflow)[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- VULNERABILITY SCANNERS & SEARCHSPLOIT -->
+<section id="tools">
+  <h2 class="section-title">Nmap Vuln Scripts & SearchSploit</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Nmap Vulnerability Scanning', 'Nmap Vulnerability Scan Command:\nnmap --script vuln 150.1.7.104 -T4 -v\n\nFlags Breakdown:\n• --script vuln: Runs NSE vulnerability detection scripts\n• 150.1.7.104: Target IP\n• -T4: Faster timing template\n• -v: Verbose output details')">
+      <h3>Nmap Vulnerability Assessment</h3>
+      <p>Executes Nmap Scripting Engine (NSE) vulnerability checks against active targets[cite: 1].</p>
+      <code class="cmd">nmap --script vuln 150.1.7.104 -T4 -v</code>[cite: 1]
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('SearchSploit CLI Tool', 'SearchSploit is a command-line tool used to search for publicly available exploits and Proof of Concept (PoC) code from Exploit-DB offline archive.\n\nExample Command:\nsearchsploit apache 2.4')">
+      <h3>SearchSploit (Exploit-DB CLI)</h3>
+      <p>Command-line utility for searching offline Exploit-DB archives[cite: 1].</p>
+      <code class="cmd">searchsploit apache 2.4</code>[cite: 1]
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Popular Enterprise Scanners', 'Popular Vulnerability Assessment Tools:\n• Nikto\n• Nessus\n• OWASP ZAP\n• Nexpose\n• OpenVAS')">
+      <h3>Enterprise Assessment Tools</h3>
+      <ul>
+        <li>Nikto[cite: 1]</li>
+        <li>Nessus[cite: 1]</li>
+        <li>OWASP ZAP[cite: 1]</li>
+        <li>Nexpose[cite: 1]</li>
+        <li>OpenVAS[cite: 1]</li>
+      </ul>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- NIKTO SCANNER DEEP DIVE & LAB -->
+<section id="nikto">
+  <h2 class="section-title">Nikto Web Scanner & Lab</h2>
+
+  <div class="card" style="margin-bottom:25px;" onclick="openModal('Nikto Overview', 'Nikto is an open-source web server scanner. Checks for:\n• Outdated server software\n• Insecure files and scripts (test.cgi, phpinfo.php)\n• Default files and misconfigurations\n• Over 6,700 dangerous files/programs\n• Over 1,200 outdated server versions\n• Supports exporting results to Metasploit')">
+    <h3>Nikto Web Server Scanner Overview</h3>
+    <p>Scans HTTP/HTTPS services[cite: 1]. Detects over 6,700 dangerous files[cite: 1], outdated server versions (over 1,200 servers)[cite: 1], default files[cite: 1], and directory listing exposure[cite: 1].</p>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Nikto Lab Target Commands', 'Target Scans:\n• Scan IP: nikto -h 150.1.7.104\n• Scan Domain: nikto -h scanme.nmap.org\n• SSL Domain: nikto -h https://nmap.org\n• Multiple Ports: nikto -h 150.1.7.104 -p 80,443,8080\n• Export File: nikto -h 150.1.7.104 -o output.txt -F txt')">
+      <h3>Nikto CLI Execution Commands</h3>
+      <code class="cmd">nikto -h 150.1.7.104</code>[cite: 1]<br>
+      <code class="cmd">nikto -h scanme.nmap.org</code>[cite: 1]<br>
+      <code class="cmd">nikto -h https://nmap.org</code>[cite: 1]<br>
+      <code class="cmd">nikto -h 150.1.7.104 -p 80,443</code>[cite: 1]<br>
+      <code class="cmd">nikto -h 150.1.7.104 -o output.txt</code>[cite: 1]
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Vulnerability Assessment Using AI Prompts', 'AI Prompts:\n1. \"Generate a Nikto command to scan www.certifiedhacker.com for vulnerabilities\"\n2. \"Run Nikto to scan www.certifiedhacker.com for vulnerabilities\"\n3. \"Perform vulnerability scan on target URL http://testphp.vulnweb.com with nikto and save the results in output1.txt\"\n4. \"Create and execute python script to execute vulnerability scanning using nikto against IP address 150.1.7.104\"')">
+      <h3>AI Prompts for Nikto</h3>
+      <p>• "Generate Nikto command for www.certifiedhacker.com"[cite: 1]<br>• "Perform scan on http://testphp.vulnweb.com & save output1.txt"[cite: 1]<br>• "Create Python script for Nikto scan against 150.1.7.104"[cite: 1]</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- OWASP ZAP DEEP DIVE & LAB -->
+<section id="owasp">
+  <h2 class="section-title">OWASP ZAP (Zed Attack Proxy)</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('OWASP ZAP Capabilities', 'Features:\n• Free and Open Source (cross-platform Linux/Mac/Win)\n• Proxy Interception: View/modify traffic\n• Passive Scanning: Inspects requests silently\n• Active Scanning: Tests SQLi & XSS\n• Spidering: Crawls links & forms\n• Fuzzer: Sends malformed error data\n• Comparison: Free alternative to Burp Suite Pro!')">
+      <h3>OWASP ZAP Core Features</h3>
+      <p>Free, cross-platform web app scanner[cite: 1]. Includes Intercepting Proxy[cite: 1], Passive/Active Scanning (SQLi, XSS)[cite: 1], Spidering[cite: 1], and Fuzzing[cite: 1]. Free alternative to Burp Suite Pro[cite: 1]!</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('OWASP ZAP Lab Targets & AI Prompts', 'Targets:\n• http://testphp.vulnweb.com/\n• scanme.nmap.org\n\nAI Prompts:\n• \"Run OWASP ZAP to scan www.certifiedhacker.com for vulnerabilities\"\n• \"Perform vulnerability scan on target URL http://testphp.vulnweb.com with OWASP ZAP and save the results in zap1.txt\"')">
+      <h3>ZAP Practice Targets & Prompts</h3>
+      <p><strong>Practice Targets:</strong><br><code class="cmd">http://testphp.vulnweb.com/</code>[cite: 1]<br><code class="cmd">scanme.nmap.org</code>[cite: 1]</p>
+      <p style="margin-top:8px;"><strong>AI Prompt:</strong> "Scan http://testphp.vulnweb.com with ZAP and save to zap1.txt"[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL POPUP CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description...</div>
+    <button class="modal-btn" onclick="closeModal()">Close Focus View</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Hassan Minhal Raza</span> | CEH v13 Complete Module 05 Guide
+</footer>
+
+<script>
+// --- MATRIX CANVAS ANIMATION (RED & GREEN SYMBOLS) ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(3, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillStyle = (i % 5 === 0) ? "#ff2e2e" : "#00ff66";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// --- MODAL POPUP FOCUS LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.innerText = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v13 | Module 07: Malware Threats</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #030303;
+  --green: #00ff66;
+  --green-glow: rgba(0, 255, 102, 0.45);
+  --red: #ff2e2e;
+  --red-glow: rgba(255, 46, 46, 0.5);
+  --card-bg: rgba(14, 14, 20, 0.96);
+  --card-border: rgba(0, 255, 102, 0.35);
+  --text-main: #ffffff;
+  --text-muted: #d0d0d0;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(5, 5, 5, 0.75) 0%, rgba(2, 2, 2, 0.98) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION BAR --- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(5, 5, 5, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--green);
+  z-index: 999;
+}
+
+nav h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+nav ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+nav a:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* --- HERO PRESENTATION HEADER --- */
+.hero {
+  min-height: 55vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 30px;
+}
+
+.mod-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  color: var(--red);
+  background: rgba(255, 46, 46, 0.15);
+  border: 2px solid var(--red);
+  padding: 8px 24px;
+  border-radius: 30px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green-glow);
+  letter-spacing: 2px;
+  line-height: 1.25;
+}
+
+.hero p {
+  max-width: 900px;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.8;
+  color: #ffffff;
+  background: rgba(14, 14, 20, 0.92);
+  padding: 22px 30px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+}
+
+/* --- SECTIONS & TITLES --- */
+section {
+  padding: 70px 5%;
+}
+
+.section-title {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 45px;
+  text-align: center;
+  position: relative;
+  letter-spacing: 1px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 4px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 25px;
+}
+
+/* --- CARDS & HOVER ANIMATIONS --- */
+.card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: 14px;
+  border-left: 5px solid var(--green);
+  border-top: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+}
+
+.card.red-card {
+  border-left-color: var(--red);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--green-glow);
+  border-color: var(--green);
+}
+
+.card.red-card:hover {
+  box-shadow: 0 15px 35px var(--red-glow);
+  border-color: var(--red);
+}
+
+.card h3 {
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.card.red-card h3 {
+  color: var(--red);
+}
+
+.card p, .card ul {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card ul {
+  margin-left: 18px;
+  margin-top: 8px;
+}
+
+.click-hint {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* --- CODE COMMAND BOX --- */
+code.cmd {
+  background: #111;
+  color: var(--green);
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-family: monospace;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  display: block;
+  margin-top: 6px;
+  word-break: break-all;
+  font-size: 14px;
+}
+
+/* --- HIGH VISIBILITY TABLES --- */
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  text-align: left;
+}
+
+th, td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+th {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+tr:hover {
+  background: rgba(0, 255, 102, 0.08);
+  cursor: pointer;
+}
+
+/* --- DIAGRAM CONTAINERS --- */
+.diagram-box {
+  background: rgba(10, 10, 15, 0.95);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 35px var(--green-glow);
+}
+
+/* --- MODAL POPUP FOCUS SYSTEM --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(16px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 25px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #0a0a0f;
+  border: 3px solid var(--green);
+  box-shadow: 0 0 60px var(--green-glow);
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 750px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 18px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.modal-body {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #e0e0e0;
+  margin-bottom: 25px;
+}
+
+.modal-btn {
+  padding: 12px 30px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 25px var(--green);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: #020202;
+  border-top: 2px solid var(--green);
+  color: #888;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  section { padding: 45px 3%; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <h2>MODULE 07</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#taxonomy">Threat Hierarchy</a></li>
+    <li><a href="#virusvsworm">Virus vs Worm</a></li>
+    <li><a href="#trojanspy">Trojan vs Spyware</a></li>
+    <li><a href="#virustypes">Virus Types</a></li>
+    <li><a href="#bootsector">Boot Sector</a></li>
+    <li><a href="#filesystem">File System</a></li>
+    <li><a href="#analysis">Malware Analysis</a></li>
+  </ul>
+</nav>
+
+<!-- HERO PRESENTATION HEADER -->
+<section class="hero" id="overview">
+  <div class="mod-badge">CEH v13 Master Syllabus</div>
+  <h1>Module 07: Malware Threats</h1>
+  <p>
+    In-depth analysis of malicious software: Viruses, Worms, Trojans, Spyware, Ransomware, Boot Sector mechanisms, File System architectures, Dynamic Sandbox Analysis, and Defensive Countermeasures[cite: 1].
+  </p>
+</section>
+
+<!-- WHAT IS MALWARE & INFECTION VECTORS -->
+<section>
+  <h2 class="section-title">Malware Concepts & Vector Pathways</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('What is Malware?', 'Malware is malicious software designed to harm computer systems, networks, or users.\n\nKey Concept:\nMalware is an umbrella term that covers various types of harmful programs including viruses, worms, Trojans, ransomware, spyware, adware, and rootkits.')">
+      <h3>What is Malware?</h3>
+      <p>Malicious software designed to damage, exploit, or disable computer systems, networks, or endpoints[cite: 1]. Umbrella term covering all malicious variants[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Infection Vectors', 'Malware Spread Pathways:\n• Email Attachments: Clicking on malicious links or opening infected attachments\n• Drive-by Downloads: Malware installed silently without user interaction while visiting compromised websites\n• Malicious USB Drives: Exploiting Autorun/AutoPlay features or HID attacks (USB Rubber Ducky)\n• Software Bundling: Bundling spyware or adware into free software installers')">
+      <h3>Infection Pathways</h3>
+      <ul>
+        <li><strong>Email Attachments:</strong> Malicious links or infected files[cite: 1].</li>
+        <li><strong>Drive-by Downloads:</strong> Silent installation via compromised websites[cite: 1].</li>
+        <li><strong>Infected Media:</strong> AutoRun/HID payload insertion.</li>
+        <li><strong>Trojan Bundling:</strong> Bundled inside legitimate software installers[cite: 1].</li>
+      </ul>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- MALWARE THREAT HIERARCHY DIAGRAM -->
+<section id="taxonomy">
+  <h2 class="section-title">Cyber Threats Taxonomy</h2>
+
+  <div class="diagram-box" onclick="openModal('Cyber Threats Nesting Hierarchy', 'Malware vs Virus Relationship:\nThere is a common misconception that all Malwares are Viruses. In reality:\n• Cyber Threats encompasses all digital attack vectors\n• Malware is a subset of Cyber Threats\n• Virus is a specific category inside Malware')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 22px;">Nesting Relationship Diagram</h3>
+    <p style="color: var(--text-muted); margin-bottom: 20px;">Cyber Threats ➔ Malware ➔ Virus[cite: 1]</p>
+
+    <!-- NESTED CIRCLES DIAGRAM -->
+    <svg viewBox="0 0 800 240" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer Ellipse: Cyber Threats -->
+      <ellipse cx="400" cy="120" rx="360" ry="100" fill="#150808" stroke="#ff2e2e" stroke-width="3"/>
+      <text x="120" y="125" fill="#ff2e2e" font-family="Orbitron" font-size="18" font-weight="900">Cyber Threats</text>
+
+      <!-- Middle Ellipse: Malware -->
+      <ellipse cx="460" cy="120" rx="250" ry="75" fill="#0d1f12" stroke="#00ff66" stroke-width="3"/>
+      <text x="270" y="125" fill="#00ff66" font-family="Orbitron" font-size="18" font-weight="900">Malware</text>
+
+      <!-- Inner Ellipse: Virus -->
+      <ellipse cx="540" cy="120" rx="120" ry="50" fill="#201010" stroke="#ff2e2e" stroke-width="2"/>
+      <text x="540" y="125" fill="#ffffff" font-family="Orbitron" font-size="16" font-weight="900" text-anchor="middle">Virus</text>
+    </svg>
+  </div>
+</section>
+
+<!-- VIRUS VS WORM COMPARISON TABLE -->
+<section id="virusvsworm">
+  <h2 class="section-title">Virus vs Worm Breakdown</h2>
+
+  <div class="table-container" onclick="openModal('Virus vs Worm Comparison', 'Virus:\n• Attaches to a host file/program\n• Requires human action to run/replicate\n• Needs a host file\n• Slower spread\n• Corrupts/modifies files\n• Examples: ILOVEYOU, Melissa, CIH (Chernobyl)\n\nWorm:\n• Standalone program\n• Self-replicates automatically over networks without human interaction\n• No host file dependency\n• Rapid exponential spread\n• Consumes bandwidth and degrades network performance\n• Examples: Blaster, Conficker, SQL Slammer, WannaCry')">
+    <table>
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>Virus</th>
+          <th>Worm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Definition</td><td>Attaches itself to a host file or executable[cite: 1]</td><td>Standalone program that self-replicates[cite: 1]</td></tr>
+        <tr><td>Replication</td><td>Requires human action (e.g., executing file)[cite: 1]</td><td>Self-replicates automatically over networks[cite: 1]</td></tr>
+        <tr><td>Host Dependency</td><td>Needs a host file to execute[cite: 1]</td><td>Does NOT need a host file to propagate[cite: 1]</td></tr>
+        <tr><td>Spread Speed</td><td>Slower (depends on user interaction)[cite: 1]</td><td>Extremely fast autonomous network propagation[cite: 1]</td></tr>
+        <tr><td>Primary Damage</td><td>Corrupts, modifies, or deletes files[cite: 1]</td><td>Consumes bandwidth, degrades network/CPU[cite: 1]</td></tr>
+        <tr><td>Famous Examples</td><td>ILOVEYOU, Melissa, CIH (Chernobyl)[cite: 1]</td><td>Blaster, Conficker, SQL Slammer, WannaCry[cite: 1]</td></tr>
+        <tr><td>Remediation</td><td>Remove infected files, run AV clean[cite: 1]</td><td>Patch network vulnerabilities, block ports[cite: 1]</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TROJAN HORSE VS SPYWARE COMPARISON TABLE -->
+<section id="trojanspy">
+  <h2 class="section-title">Trojan Horse vs Spyware Breakdown</h2>
+
+  <div class="table-container" onclick="openModal('Trojan vs Spyware Comparison', 'Trojan Horse:\n• Disguised as legitimate software to trick users into executing it\n• Opens backdoors, installs RATs, drops other payloads\n• Examples: Zeus, Emotet, Remote Access Trojans (RATs)\n\nSpyware:\n• Secretly gathers user information in the background without consent\n• Captures keylogs, passwords, banking credentials, browsing behavior\n• Examples: CoolWebSearch, Keyloggers, Pegasus, Adware with tracking')">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Trojan Horse</th>
+          <th>Spyware</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Definition</td><td>Disguised as legitimate, harmless software[cite: 1]</td><td>Secretly gathers user info and behavior[cite: 1]</td></tr>
+        <tr><td>Main Purpose</td><td>Trick users into installing, then open backdoors[cite: 1]</td><td>Monitor user activity and steal credentials[cite: 1]</td></tr>
+        <tr><td>Infection Method</td><td>Fake software, attachments, cracked games[cite: 1]</td><td>Bundled with freeware, drive-by downloads[cite: 1]</td></tr>
+        <tr><td>Visibility</td><td>Appears useful/harmless upfront[cite: 1]</td><td>Operates stealthily in background[cite: 1]</td></tr>
+        <tr><td>Damage Caused</td><td>Creates backdoors, drops malware, remote control[cite: 1]</td><td>Keystroke logging, password theft, spy tracking[cite: 1]</td></tr>
+        <tr><td>Famous Examples</td><td>Zeus, Emotet, Remote Access Trojans (RATs)[cite: 1]</td><td>CoolWebSearch, Keyloggers, Pegasus[cite: 1]</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- COMMON VIRUS TYPES -->
+<section id="virustypes">
+  <h2 class="section-title">Common Virus Classifications</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('File Infector Viruses', 'Attach themselves to executable files (.exe, .com, .dll). When the infected application is run, the virus code executes first before passing control to the real app.')">
+      <h3>File Infector Viruses</h3>
+      <p>Attach to executable files (<code style="color:var(--green)">.exe, .dll</code>) and execute whenever the host program is launched[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Boot Sector Viruses', 'Infect the Master Boot Record (MBR) or VBR of storage devices. Activates during system boot before the OS even loads into memory.')">
+      <h3>Boot Sector Viruses</h3>
+      <p>Infect the MBR/VBR of storage drives and execute during initial computer startup before the OS loads[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Macro Viruses', 'Written in macro programming languages (VBA). Target macro-enabled applications like Microsoft Word, Excel, or Access documents.')">
+      <h3>Macro Viruses</h3>
+      <p>Embedded inside macro-enabled documents (<code style="color:var(--green)">Word, Excel</code>) and trigger upon opening the document[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Polymorphic Viruses', 'Change their signature code with every iteration while keeping algorithm function identical. Evades traditional signature-based AV.')">
+      <h3>Polymorphic Viruses</h3>
+      <p>Mutate their binary signature with every infection cycle to bypass traditional signature-based Antivirus engines[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Metamorphic Viruses', 'Complete rewrite of their source code and structure with each iteration. Extremely difficult to detect.')">
+      <h3>Metamorphic Viruses</h3>
+      <p>Completely rewrite their code structure and logic algorithm with each generation[cite: 1]. Extremely hard to detect[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- BOOT SECTOR MECHANICS -->
+<section id="bootsector">
+  <h2 class="section-title">Boot Sector Architecture</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Boot Sector Overview', 'What is a Boot Sector?\nA small but crucial section of a storage device (Hard Drive, SSD, USB) that contains code needed to start (boot) a computer.\n\nIt holds file system layout details and bootloader instructions for loading the operating system kernel.')">
+      <h3>Boot Sector Fundamentals</h3>
+      <p>Crucial storage sector containing code required to initialize hardware and boot the operating system kernel[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('How Boot Sector Works', 'Execution Flow:\n1. Computer turns on -> Firmware (BIOS / UEFI) runs POST.\n2. Firmware searches primary drive for Boot Sector.\n3. Boot sector loads Master Boot Record (MBR) or GUID Partition Table (GPT).\n4. MBR directs system to OS Bootloader.\n\nRisk: If infected by a boot sector virus, the virus gains control BEFORE AV software or OS security controls initialize!')">
+      <h3>Boot Sector Execution Sequence</h3>
+      <p>BIOS/UEFI ➔ MBR / GPT ➔ OS Bootloader[cite: 1].</p>
+      <p style="margin-top:6px; color:var(--red)"><strong>Boot Virus Impact:</strong> Gains SYSTEM control before OS antivirus loads[cite: 1]!</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- FILE SYSTEM ARCHITECTURE (MESSY VS ORGANIZED CLOSET ANALOGY) -->
+<section id="filesystem">
+  <h2 class="section-title">File System Architecture</h2>
+
+  <div class="diagram-box" onclick="openModal('File System Concept', 'Definition: A File System is used by an Operating System to structure, manage, store, and retrieve files on storage devices.\n\nCloset Analogy:\n• Without File System = Messy Closet (Data thrown randomly, impossible to search or retrieve securely)\n• With File System = Organized Closet (Shelves, hangers, folders keeping data indexed, permission-checked, and accessible)')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 22px;">Organized Closet Analogy</h3>
+    <p style="color: var(--text-muted); max-width: 800px; margin: 12px auto; font-size: 16px;">
+      Structures how raw storage bits are indexed, written, read, and permissioned on disk[cite: 1].
+    </p>
+
+    <div class="grid" style="margin-top: 20px; text-align: left;">
+      <div class="card red-card">
+        <h3>Without File System</h3>
+        <p><strong>Messy Closet:</strong> Data thrown randomly on disk without indexing, permissions, or structural tracking[cite: 1].</p>
+      </div>
+
+      <div class="card">
+        <h3>With File System (NTFS/ext4)</h3>
+        <p><strong>Organized Closet:</strong> Structured folders, file allocation tables, permissions (ACLs), and metadata indexing[cite: 1].</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MALWARE ANALYSIS FRAMEWORKS (STATIC VS DYNAMIC) -->
+<section id="analysis">
+  <h2 class="section-title">Malware Analysis & Countermeasures</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Static Malware Analysis', 'Static Analysis:\nInspecting malware binary without executing it.\n\nTechniques:\n• File Hashing (MD5, SHA-256) on VirusTotal\n• String Extraction (strings command)\n• PE Header Analysis (PEStudio, CFF Explorer)\n• Disassembly (IDA Pro, Ghidra)')">
+      <h3>Static Malware Analysis</h3>
+      <p>Examining binary files without execution[cite: 1]. Includes hashing, string extraction, PE headers, and disassembly (Ghidra, IDA Pro).</p>
+      <code class="cmd">sha256sum sample.exe</code>
+      <code class="cmd">strings sample.exe | grep http</code>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Dynamic Sandbox Analysis', 'Dynamic Analysis:\nExecuting malware inside an isolated sandbox environment (ANY.RUN, Cuckoo, Hybrid Analysis) to observe real-time behavior.\n\nMonitoring Aspects:\n• Registry modifications (Regshot)\n• Process creation & injection (Process Monitor)\n• Network DNS / C2 traffic (Wireshark)\n• API Calls')">
+      <h3>Dynamic Sandbox Analysis</h3>
+      <p>Executing malware inside isolated sandboxes (Cuckoo, ANY.RUN) to monitor live process creation, registry edits, and C2 traffic.</p>
+      <code class="cmd">procmon.exe / Regshot / Wireshark</code>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL POPUP CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description...</div>
+    <button class="modal-btn" onclick="closeModal()">Close Focus View</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Hassan Minhal Raza</span> | CEH v13 Complete Module 07 Guide
+</footer>
+
+<script>
+// --- MATRIX CANVAS ANIMATION (RED & GREEN SYMBOLS) ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(3, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillStyle = (i % 5 === 0) ? "#ff2e2e" : "#00ff66";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// --- MODAL POPUP FOCUS LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.innerText = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>

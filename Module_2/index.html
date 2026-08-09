@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v13 | Module 02: Footprinting and Reconnaissance</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #030303;
+  --green: #00ff66;
+  --green-glow: rgba(0, 255, 102, 0.45);
+  --red: #ff2e2e;
+  --red-glow: rgba(255, 46, 46, 0.5);
+  --card-bg: rgba(14, 14, 20, 0.96);
+  --card-border: rgba(0, 255, 102, 0.35);
+  --text-main: #ffffff;
+  --text-muted: #d0d0d0;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(5, 5, 5, 0.75) 0%, rgba(2, 2, 2, 0.98) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION BAR --- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(5, 5, 5, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--green);
+  z-index: 999;
+}
+
+nav h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+nav ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+nav a:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* --- HERO PRESENTATION HEADER --- */
+.hero {
+  min-height: 55vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 30px;
+}
+
+.mod-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  color: var(--red);
+  background: rgba(255, 46, 46, 0.15);
+  border: 2px solid var(--red);
+  padding: 8px 24px;
+  border-radius: 30px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green-glow);
+  letter-spacing: 2px;
+  line-height: 1.25;
+}
+
+.hero p {
+  max-width: 900px;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.8;
+  color: #ffffff;
+  background: rgba(14, 14, 20, 0.92);
+  padding: 22px 30px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+}
+
+/* --- SECTIONS & TITLES --- */
+section {
+  padding: 70px 5%;
+}
+
+.section-title {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 45px;
+  text-align: center;
+  position: relative;
+  letter-spacing: 1px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 4px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 25px;
+}
+
+/* --- CARDS & HOVER ANIMATIONS --- */
+.card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: 14px;
+  border-left: 5px solid var(--green);
+  border-top: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+}
+
+.card.red-card {
+  border-left-color: var(--red);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--green-glow);
+  border-color: var(--green);
+}
+
+.card.red-card:hover {
+  box-shadow: 0 15px 35px var(--red-glow);
+  border-color: var(--red);
+}
+
+.card h3 {
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.card.red-card h3 {
+  color: var(--red);
+}
+
+.card p, .card ul {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card ul {
+  margin-left: 18px;
+  margin-top: 8px;
+}
+
+.click-hint {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* --- HIGH VISIBILITY TABLES --- */
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  text-align: left;
+}
+
+th, td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+th {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+tr:hover {
+  background: rgba(0, 255, 102, 0.08);
+  cursor: pointer;
+}
+
+/* --- CODE / SEARCH ENGINE BOXES --- */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.tool-box {
+  background: rgba(0, 255, 102, 0.06);
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  padding: 15px;
+  text-align: center;
+  font-family: monospace;
+  font-size: 14px;
+  color: #fff;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.tool-box:hover {
+  transform: translateY(-4px);
+  background: rgba(0, 255, 102, 0.18);
+  box-shadow: 0 0 15px var(--green);
+}
+
+/* --- DIAGRAM CONTAINER --- */
+.diagram-box {
+  background: rgba(10, 10, 15, 0.95);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 35px var(--green-glow);
+}
+
+/* --- MODAL POPUP FOCUS SYSTEM --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(16px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 25px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #0a0a0f;
+  border: 3px solid var(--green);
+  box-shadow: 0 0 60px var(--green-glow);
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 750px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 18px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.modal-body {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #e0e0e0;
+  margin-bottom: 25px;
+}
+
+.modal-btn {
+  padding: 12px 30px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 25px var(--green);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: #020202;
+  border-top: 2px solid var(--green);
+  color: #888;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  section { padding: 45px 3%; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <h2>MODULE 02</h2>
+  <ul>
+    <li><a href="#recon">Reconnaissance</a></li>
+    <li><a href="#footprint">Footprinting</a></li>
+    <li><a href="#engines">Search Engines</a></li>
+    <li><a href="#shodan">Shodan</a></li>
+    <li><a href="#dorking">Google Dorking</a></li>
+    <li><a href="#lbd">Load Balancer</a></li>
+    <li><a href="#cdn">CDN & Comparison</a></li>
+  </ul>
+</nav>
+
+<!-- HERO PRESENTATION HEADER -->
+<section class="hero" id="recon">
+  <div class="mod-badge">CEH v13 Master Syllabus</div>
+  <h1>Module 02: Footprinting and Reconnaissance</h1>
+  <p>
+    Information gathering techniques, digital footprint mapping, specialized OSINT search engines, Google Dorking operators, Load Balancer Devices (LBD), and Content Delivery Networks (CDN).
+  </p>
+</section>
+
+<!-- RECONNAISSANCE DEFINITION & TYPES -->
+<section>
+  <h2 class="section-title">Reconnaissance (Recon)</h2>
+  
+  <div class="grid">
+    <div class="card" onclick="openModal('Reconnaissance Definition', 'Definition: Recon is the broadest phase of information gathering. It involves collecting any type of information about the target—whether technical or non-technical—using both passive and active methods.\n\nPurpose: Understand the attack surface and environment before launching any attack.')">
+      <h3>Definition & Purpose</h3>
+      <p><strong>Definition:</strong> The broadest phase of information gathering. Collects technical or non-technical data about a target using passive & active methods.</p>
+      <p style="margin-top:10px;"><strong style="color:var(--green)">Purpose:</strong> Map out the complete attack surface before launching any attack.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Passive vs Active Recon', 'Passive Recon: No direct interaction with the target (e.g., Google, Shodan, WHOIS).\n\nActive Recon: Direct probing and interaction with the target (e.g., Nmap scanning, whatweb scanning).')">
+      <h3>Types of Recon</h3>
+      <p>• <strong style="color:var(--green);">Passive Recon:</strong> No direct interaction with the target (e.g., Google, Shodan, WHOIS).</p>
+      <p style="margin-top:10px;">• <strong style="color:var(--red);">Active Recon:</strong> Direct probing (e.g., Nmap scanning, whatweb scanning).</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTPRINTS & DIGITAL FOOTPRINTS -->
+<section id="footprint">
+  <h2 class="section-title">Digital Footprints & Footprinting</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Digital Footprints', 'Digital footprints consist of the trail of data you leave behind while using the internet. This includes websites you visit, social media content you post, emails you send, and information submitted to online services.')">
+      <h3>Digital Footprints</h3>
+      <p>Trail of data left behind while using the internet. Includes websites visited, social media posts, emails sent, and online service submissions.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Footprinting Definition & Scope', 'Definition: Footprinting is a specific part of recon. It involves mapping out the complete profile of the target (IP ranges, domain names, subdomains, server types, etc.) to create a blueprint of the organization\'s network.\n\nCan be:\n- Passive (OSINT without direct interaction)\n- Active (Interacting with target)\n\nOverall: Low Noise Activity.')">
+      <h3>Footprinting Concept</h3>
+      <p>Used to gather info about a target's digital presence through publicly available sources. Maps IP ranges, subdomains, server types & network topologies.</p>
+      <p style="margin-top:10px;"><strong style="color:var(--green);">Characteristics:</strong> Low Noise Activity.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Footprinting Examples', 'Examples of Footprinting:\n• Identifying domain names and subdomains\n• IP ranges and geolocation discovery\n• OS and service version detection\n• Mapping network topologies')">
+      <h3>Footprinting Examples</h3>
+      <ul>
+        <li>Identifying domain names and subdomains</li>
+        <li>IP ranges and geolocation</li>
+        <li>OS and service version detection</li>
+        <li>Network topologies mapping</li>
+      </ul>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIALIZED SEARCH ENGINES & OSINT -->
+<section id="engines">
+  <h2 class="section-title">Search Engines for Connected Devices</h2>
+  <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">
+    Specialized OSINT engines used to discover internet-connected devices, industrial infrastructure, and exposed endpoints.
+  </p>
+
+  <div class="tool-grid">
+    <div class="tool-box" onclick="openModal('BinaryEdge', 'app.binaryedge.io - Scans internet-connected devices, ports, and threat intelligence feeds.')">app.binaryedge.io</div>
+    <div class="tool-box" onclick="openModal('Censys', 'search.censys.io - Search engine for hosts and certificates across the web.')">search.censys.io</div>
+    <div class="tool-box" onclick="openModal('ZoomEye', 'zoomeye.hk - Cyberspace search engine for network devices and web services.')">zoomeye.hk</div>
+    <div class="tool-box" onclick="openModal('FOFA', 'en.fofa.info - Cyberspace search engine for IT asset mapping.')">en.fofa.info</div>
+    <div class="tool-box" onclick="openModal('Criminal IP', 'criminalip.io - Threat intelligence search engine and IP reputation lookup.')">criminalip.io</div>
+    <div class="tool-box" onclick="openModal('Shodan', 'shodan.io - The first search engine for internet-connected devices.')">shodan.io</div>
+    <div class="tool-box" onclick="openModal('Onyphe', 'onyphe.io - Cyber defence search engine collecting open source intelligence data.')">onyphe.io</div>
+    <div class="tool-box" onclick="openModal('Hunter', 'hunter.how - Internet-wide search engine for threat exposure discovery.')">hunter.how</div>
+    <div class="tool-box" onclick="openModal('IVRE', 'github.com/cea-sec/ivre - Open-source network reconnaissance framework.')">IVRE (Network Recon)</div>
+    <div class="tool-box" onclick="openModal('Fing', 'fing.com - Device discovery tool for local and wireless networks.')">Fing (Device Discovery)</div>
+  </div>
+</section>
+
+<!-- SHODAN DEEP DIVE -->
+<section id="shodan">
+  <h2 class="section-title">Shodan: The IoT Search Engine</h2>
+  
+  <div class="diagram-box" onclick="openModal('Shodan Overview & Operators', 'Shodan is the first search engine for internet-connected devices. It indexes routers, webcams, switches, Apache servers, etc.\n\nKey Strengths:\n• Indexes devices connected to the network, not just website content\n• Continuously spiders internet infrastructure\n• Captures response data, SSL cert data, stack profiling data, and headers\n• Requires user registration\n\nSearch Operators:\n• Use \"+\" or space to add keywords\n• Use \"-\" to remove keywords from results\n• Valid Operators: country:, hostname:, net:, os:, port:')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 24px;">Shodan Architecture & Operators</h3>
+    <p style="color: var(--text-muted); max-width: 800px; margin: 12px auto; font-size: 16px;">
+      Indexes routers, webcams, switches, and web servers. Captures banner response data, SSL certs, and stack profiling data.
+    </p>
+
+    <div class="grid" style="margin-top: 20px; text-align: left;">
+      <div class="card">
+        <h3>Search Operator Syntax</h3>
+        <p>• <strong>+</strong> or space: Add keywords<br>• <strong>-</strong>: Remove keyword from results</p>
+      </div>
+      <div class="card red-card">
+        <h3>Valid Filters</h3>
+        <p>
+          <code style="color:var(--green)">country:</code> Geolocation country code<br>
+          <code style="color:var(--green)">hostname:</code> Target domain / host<br>
+          <code style="color:var(--green)">net:</code> CIDR IP range (e.g., net:192.168.1.0/24)<br>
+          <code style="color:var(--green)">os:</code> Operating system type<br>
+          <code style="color:var(--green)">port:</code> Specific open port (e.g., port:22)
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GOOGLE DORKING FOR FOOTPRINTING -->
+<section id="dorking">
+  <h2 class="section-title">Google Dorking for Footprinting</h2>
+  
+  <div class="card" style="margin-bottom:20px;" onclick="openModal('Google Dorking Concept', 'Google Dorking is a passive footprinting technique where you use advanced search operators in Google to discover sensitive data exposed by mistake or misconfiguration.\n\nUseful for discovering:\n• Email addresses\n• Login portals & Admin panels\n• Sensitive documents (PDFs, DOCs, XLS)\n• Database errors & SQL syntax\n• Subdomains\n• Config files & backups')">
+    <h3>Concept & Purpose</h3>
+    <p>Passive footprinting technique utilizing advanced search operators to uncover misconfigured servers, exposed admin portals, sensitive document leaks, and database configuration files.</p>
+  </div>
+
+  <div class="table-container" onclick="openModal('Common Google Dorks Table', 'Find login pages: inurl:login site:example.com\nFind admin panels: intitle:\"admin panel\" site:example.com\nDiscover sensitive files: site:example.com filetype:pdf OR filetype:xls inurl:\"email.xls\"\nFind employee emails: site:example.com \"@example.com\"\nDiscover subdomains: site:*.example.com -www\nFind config files: filetype:env OR filetype:xml OR filetype:conf site:example.com\nSQL Error messages: \"You have an error in your SQL syntax\" site:example.com\nIndex of exposed directories: intitle:\"index of\" site:example.com\nTechnology fingerprinting: site:example.com \"powered by PHP\"')">
+    <table>
+      <thead>
+        <tr>
+          <th>Purpose</th>
+          <th>Google Dork Operator Query</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>🔐 Find login pages</td><td><code style="color:var(--green)">inurl:login site:example.com</code></td></tr>
+        <tr><td>⚙ Find admin panels</td><td><code style="color:var(--green)">intitle:"admin panel" site:example.com</code></td></tr>
+        <tr><td>📄 Discover sensitive files</td><td><code style="color:var(--green)">site:example.com filetype:pdf</code> | <code style="color:var(--green)">filetype:xls inurl:"email.xls"</code></td></tr>
+        <tr><td>👤 Find employee emails</td><td><code style="color:var(--green)">site:example.com "@example.com"</code></td></tr>
+        <tr><td>🖥 Discover subdomains</td><td><code style="color:var(--green)">site:*.example.com -www</code></td></tr>
+        <tr><td>📦 Find exposed config files</td><td><code style="color:var(--green)">filetype:env OR filetype:xml OR filetype:conf site:example.com</code></td></tr>
+        <tr><td>⚠ Error messages for SQLi</td><td><code style="color:var(--green)">"You have an error in your SQL syntax" site:example.com</code></td></tr>
+        <tr><td>📂 Exposed directory indexes</td><td><code style="color:var(--green)">intitle:"index of" site:example.com</code></td></tr>
+        <tr><td>🖥 Technology fingerprinting</td><td><code style="color:var(--green)">site:example.com "powered by PHP"</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- LOAD BALANCER DEVICE (LBD) -->
+<section id="lbd">
+  <h2 class="section-title">Load Balancer Device (LBD)</h2>
+
+  <div class="diagram-box" onclick="openModal('Load Balancer Concept & Benefits', 'Definition: A tool that distributes incoming network traffic across multiple backend servers to ensure no single server is overloaded, keeping system stable and available.\n\nAnalogy: A traffic police officer directing cars evenly across all open lanes to avoid traffic jams.\n\nKey Benefits:\n1. Distributes Traffic Evenly - Prevents server overload\n2. High Availability - Keeps services running even if a server fails\n3. Improves Performance - Sends requests to the fastest, healthiest server\n4. Scalability - Easily add more servers as traffic grows')">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 24px;">Load Balancer Architecture</h3>
+    <p style="color: var(--text-muted); max-width: 800px; margin: 12px auto; font-size: 16px;">
+      Distributes traffic evenly across backend servers to guarantee high availability and prevent single-point overload.
+    </p>
+
+    <div class="grid" style="margin-top:20px; text-align:left;">
+      <div class="card">
+        <h3>Traffic Cop Analogy</h3>
+        <p>"A traffic officer directing cars evenly across open lanes to prevent traffic jams."</p>
+      </div>
+      <div class="card red-card">
+        <h3>Key Benefits</h3>
+        <ul>
+          <li><strong>Distributes Traffic:</strong> Prevents server overload.</li>
+          <li><strong>High Availability:</strong> Continuous service during server failure.</li>
+          <li><strong>Performance:</strong> Routes to fastest, healthiest server.</li>
+          <li><strong>Scalability:</strong> Seamless horizontal scaling.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENT DELIVERY NETWORK (CDN) & COMPARISON TABLE -->
+<section id="cdn">
+  <h2 class="section-title">Content Delivery Network (CDN)</h2>
+
+  <div class="grid" style="margin-bottom:25px;">
+    <div class="card" onclick="openModal('CDN Definition & Analogy', 'Definition: A CDN is a global network of edge servers that store and deliver static content (images, videos, scripts) from the nearest server to the user, making websites load faster.\n\nAnalogy: Delivering a YouTube video from a nearby local edge server instead of one across the globe.')">
+      <h3>CDN Definition</h3>
+      <p>Global network of edge servers caching static content (images, videos, scripts) near users for ultra-fast response times.</p>
+      <p style="margin-top:10px;"><strong style="color:var(--green)">Analogy:</strong> Delivering media from a local nearby server rather than across the globe.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('CDN Key Benefits', 'Benefits:\n1. Faster Content Delivery - Nearest server response\n2. Reduced Server Load - Offloads traffic from origin server\n3. Better User Experience - Faster load speed\n4. DDoS Protection - Absorbs and filters malicious traffic at edge servers')">
+      <h3>CDN Benefits</h3>
+      <ul>
+        <li><strong>Faster Content Delivery:</strong> Serves from nearest edge location.</li>
+        <li><strong>Reduced Origin Load:</strong> Caches static requests away from primary server.</li>
+        <li><strong>DDoS Protection:</strong> Absorbs & filters attack traffic at edge perimeter.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CDN VS LBD COMPARISON TABLE -->
+  <div class="table-container" onclick="openModal('CDN vs LBD Comparison Table', 'Function: Delivers cached content vs Distributes live traffic\nContent: Static (images, videos) vs Static & Dynamic\nCaching: Yes vs No\nLocation: Geo-distributed edge servers vs Local/Server-level\nLayer: Layer 7 (Application) vs Layer 4 & 7 (Transport & Application)\nUse Case: Speed up content delivery vs Ensure availability & balance load')">
+    <h3 style="padding:15px; font-family:Orbitron; color:var(--green); text-align:center;">CDN vs LBD Comparison</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>CDN</th>
+          <th>LBD (Load Balancer)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Function</td><td>Delivers cached content</td><td>Distributes live traffic</td></tr>
+        <tr><td>Content</td><td>Static (images, videos, etc.)</td><td>Static & dynamic</td></tr>
+        <tr><td>Caching</td><td style="color:#55ff55;">Yes</td><td style="color:#ff5555;">No</td></tr>
+        <tr><td>Location</td><td>Geo-distributed (edge servers)</td><td>Local / Server-level</td></tr>
+        <tr><td>OSI Layer</td><td>Layer 7 (Application)</td><td>Layer 4 & 7 (Transport & Application)</td></tr>
+        <tr><td>Use Case</td><td>Speed up content delivery</td><td>Ensure availability & balance load</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- MODAL POPUP CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description...</div>
+    <button class="modal-btn" onclick="closeModal()">Close Focus View</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Hassan Minhal Raza</span> | CEH v13 Complete Module 02 Guide
+</footer>
+
+<script>
+// --- MATRIX CANVAS ANIMATION (RED & GREEN SYMBOLS) ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(3, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillStyle = (i % 5 === 0) ? "#ff2e2e" : "#00ff66";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// --- MODAL POPUP FOCUS LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.innerText = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>

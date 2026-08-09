@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ethical Hacking | Syllabus Roadmap</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #ff2e2e;
+  --primary-glow: rgba(255, 46, 46, 0.4);
+  --primary-dark: #8a0d0d;
+  --bg-dark: #050303;
+  --card-bg: rgba(20, 8, 8, 0.85);
+  --card-border: rgba(255, 46, 46, 0.25);
+  --text-muted: #aaaaaa;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body{
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas{
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay{
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(15, 3, 3, 0.7) 0%, rgba(5, 3, 3, 0.95) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION --- */
+nav{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(10, 3, 3, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 46, 46, 0.2);
+  z-index: 999;
+  transition: all 0.3s ease;
+}
+
+nav h2{
+  font-family: 'Orbitron', sans-serif;
+  color: var(--primary);
+  font-size: 24px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px var(--primary-glow);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+nav h2:hover {
+  transform: scale(1.05);
+}
+
+.nav-tag {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(255, 46, 46, 0.15);
+  border: 1px solid var(--primary);
+  padding: 6px 16px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+}
+
+/* --- HERO SECTION --- */
+.hero{
+  min-height: 55vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 40px;
+}
+
+.hero h1{
+  font-size: clamp(36px, 5vw, 64px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--primary);
+  text-shadow: 0 0 25px var(--primary-glow);
+  letter-spacing: 2px;
+  animation: redPulse 3s infinite alternate;
+}
+
+@keyframes redPulse {
+  0% { text-shadow: 0 0 15px rgba(255, 46, 46, 0.3); }
+  100% { text-shadow: 0 0 35px rgba(255, 46, 46, 0.8), 0 0 50px rgba(255, 46, 46, 0.4); }
+}
+
+.hero p{
+  max-width: 750px;
+  margin-top: 20px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #dddddd;
+  background: rgba(20, 5, 5, 0.6);
+  padding: 18px 28px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 46, 46, 0.2);
+  backdrop-filter: blur(5px);
+}
+
+.instruction-banner {
+  margin-top: 25px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: rgba(255, 46, 46, 0.08);
+  padding: 8px 20px;
+  border-radius: 30px;
+  border: 1px dashed var(--primary);
+}
+
+/* --- ROADMAP SECTION --- */
+.roadmap-container {
+  max-width: 1100px;
+  margin: 40px auto 100px;
+  padding: 0 20px;
+  position: relative;
+}
+
+/* Central vertical spine line */
+.roadmap-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 50%, var(--primary) 100%);
+  transform: translateX(-50%);
+  box-shadow: 0 0 15px var(--primary-glow);
+  z-index: 1;
+}
+
+.roadmap-item {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 50%;
+  position: relative;
+  margin-bottom: 60px;
+  transition: all 0.5s ease;
+}
+
+.roadmap-item:nth-child(even) {
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: 50%;
+}
+
+/* Roadmap Node Pin */
+.roadmap-node {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #050303;
+  border: 3px solid var(--primary);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  cursor: pointer;
+  box-shadow: 0 0 15px var(--primary);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.roadmap-node::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  transform: translate(-50%, -50%);
+  transition: all 0.3s ease;
+}
+
+.roadmap-item:hover .roadmap-node {
+  transform: translate(-50%, -50%) scale(1.4);
+  background: var(--primary);
+  box-shadow: 0 0 25px var(--primary), 0 0 40px var(--primary);
+}
+
+/* Roadmap Content Cards */
+.roadmap-card {
+  width: 90%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-left: 5px solid var(--primary);
+  padding: 30px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.roadmap-item:nth-child(even) .roadmap-card {
+  border-left: 1px solid var(--card-border);
+  border-right: 5px solid var(--primary);
+}
+
+.roadmap-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--primary-glow);
+  border-color: var(--primary);
+}
+
+.mod-number {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  display: inline-block;
+  background: rgba(255, 46, 46, 0.1);
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 46, 46, 0.3);
+}
+
+.mod-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  color: #fff;
+  margin-bottom: 12px;
+  transition: color 0.3s ease;
+}
+
+.roadmap-card:hover .mod-title {
+  color: var(--primary);
+  text-shadow: 0 0 10px var(--primary-glow);
+}
+
+.mod-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.click-hint {
+  display: inline-block;
+  margin-top: 15px;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.roadmap-card:hover .click-hint {
+  opacity: 1;
+}
+
+/* --- INTERACTIVE BLUR & HIGHLIGHT FOCUS STATE --- */
+body.focused-mode .roadmap-item {
+  opacity: 0.2;
+  filter: blur(4px);
+  transform: scale(0.95);
+  pointer-events: auto;
+}
+
+body.focused-mode .roadmap-item.active-focus {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1.05);
+  z-index: 100;
+}
+
+body.focused-mode .roadmap-item.active-focus .roadmap-card {
+  box-shadow: 0 0 50px var(--primary), 0 0 20px rgba(255, 255, 255, 0.5);
+  border-color: #fff;
+  background: rgba(35, 10, 10, 0.95);
+}
+
+body.focused-mode .roadmap-item.active-focus .roadmap-node {
+  transform: translate(-50%, -50%) scale(1.6);
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 30px var(--primary), 0 0 50px var(--primary);
+}
+
+/* --- MODAL POPUP --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(15px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 20px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #120505;
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 50px var(--primary-glow);
+  border-radius: 16px;
+  padding: 40px;
+  max-width: 650px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  font-size: 28px;
+  color: #aaa;
+  cursor: pointer;
+  transition: color 0.3s, transform 0.3s;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: var(--primary);
+  transform: rotate(90deg);
+}
+
+.modal-tag {
+  color: var(--primary);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: #fff;
+  margin-bottom: 15px;
+  text-shadow: 0 0 10px var(--primary-glow);
+}
+
+.modal-body {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #ccc;
+  margin-bottom: 30px;
+}
+
+.modal-footer-btn {
+  display: inline-block;
+  padding: 12px 30px;
+  background: var(--primary);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.modal-footer-btn:hover {
+  box-shadow: 0 0 20px var(--primary);
+  transform: translateY(-2px);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 40px 20px;
+  background: #030101;
+  border-top: 1px solid rgba(255, 46, 46, 0.15);
+  color: #777;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--primary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .roadmap-spine {
+    left: 20px;
+  }
+  .roadmap-item, .roadmap-item:nth-child(even) {
+    padding-left: 55px;
+    padding-right: 0;
+    justify-content: flex-start;
+  }
+  .roadmap-node {
+    left: 20px;
+  }
+  .roadmap-card {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<nav>
+  <h2 onclick="resetFocus()">RED::TEAM</h2>
+  <div class="nav-tag">Syllabus Roadmap</div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <h1>Ethical Hacking Roadmap</h1>
+  <p>
+    Master offensive security, system vulnerability exploitation, and cyber defense methodologies through structured, hands-on instructional modules.
+  </p>
+  <div class="instruction-banner">
+    ⚡ Click any module node to focus & highlight path
+  </div>
+</section>
+
+<!-- ROADMAP SECTION -->
+<div class="roadmap-container" id="roadmapContainer">
+  <div class="roadmap-spine"></div>
+
+  <!-- MODULE 01 -->
+  <div class="roadmap-item" data-module="1" onclick="handleCardClick(event, this, 'Module 01: Introduction to Ethical Hacking', 'Basics of security, hacker classes, and hacking phases.', 'Explores key information security concepts, legal frameworks, attack vectors, white/grey/black hat hacker classifications, and the 5 critical phases of hacking: Reconnaissance, Scanning, Gaining Access, Maintaining Access, and Covering Tracks.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 01</span>
+      <h3 class="mod-title">Introduction to Ethical Hacking</h3>
+      <p class="mod-desc">Basics of security, hacker classes, and hacking phases.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+  <!-- MODULE 02 -->
+  <div class="roadmap-item" data-module="2" onclick="handleCardClick(event, this, 'Module 02: Footprinting and Reconnaissance', 'Information-gathering strategies.', 'Covers active and passive information-gathering methodologies. Learn OSINT techniques, search engine hacking, WHOIS querying, DNS footprinting, social engineering reconnaissance, and email tracking.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 02</span>
+      <h3 class="mod-title">Footprinting & Reconnaissance</h3>
+      <p class="mod-desc">Information-gathering strategies.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+  <!-- MODULE 03 -->
+  <div class="roadmap-item" data-module="3" onclick="handleCardClick(event, this, 'Module 03: Scanning Networks', 'Port scanning, ping sweeps, and network mapping.', 'Focuses on network discovery techniques using Nmap, Hping3, and Zenmap. Learn port scanning states, ping sweep scripts, TCP/UDP scanning flags, OS fingerprinting, and firewall evasion strategies.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 03</span>
+      <h3 class="mod-title">Scanning Networks</h3>
+      <p class="mod-desc">Port scanning, ping sweeps, and network mapping.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+  <!-- MODULE 04 -->
+  <div class="roadmap-item" data-module="4" onclick="handleCardClick(event, this, 'Module 04: Enumeration', 'Extracting user lists, routing tables, and data.', 'Deep dive into harvesting active machine information. Covers NetBIOS enumeration, SNMP polling, LDAP queries, NTP/SMTP probing, and extracting active user accounts, shares, and routing tables.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 04</span>
+      <h3 class="mod-title">Enumeration</h3>
+      <p class="mod-desc">Extracting user lists, routing tables, and data.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+  <!-- MODULE 05 -->
+  <div class="roadmap-item" data-module="5" onclick="handleCardClick(event, this, 'Module 05: Vulnerability Analysis', 'Identifying security flaws in target systems.', 'Covers identifying security loopholes in target networks, operating systems, and applications. Learn vulnerability assessment tools (Nessus, OpenVAS), threat scoring (CVSS), and remediation auditing.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 05</span>
+      <h3 class="mod-title">Vulnerability Analysis</h3>
+      <p class="mod-desc">Identifying security flaws in target systems.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+  <!-- MODULE 06 -->
+  <div class="roadmap-item" data-module="6" onclick="handleCardClick(event, this, 'Module 06: System Hacking', 'Password cracking, escalation, and executing apps.', 'Practical exploitation techniques including password cracking (rainbow tables, dictionary attacks), privilege escalation (Linux/Windows), steganography, keylogging, and hiding files.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 06</span>
+      <h3 class="mod-title">System Hacking</h3>
+      <p class="mod-desc">Password cracking, escalation, and executing apps.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+  <!-- MODULE 07 -->
+  <div class="roadmap-item" data-module="7" onclick="handleCardClick(event, this, 'Module 07: Malware Threats', 'Trojans, viruses, and worms.', 'Analyzes malicious code families including Trojans, ransomware, boot sector viruses, micro-worms, and fileless malware. Covers malware analysis frameworks and anti-malware defensive controls.')">
+    <div class="roadmap-node"></div>
+    <div class="roadmap-card">
+      <span class="mod-number">Module 07</span>
+      <h3 class="mod-title">Malware Threats</h3>
+      <p class="mod-desc">Trojans, viruses, and worms.</p>
+      <span class="click-hint">Click to Focus / Inspect ➔</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-tag" id="modalTag">Module Breakdown</div>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description body goes here...</div>
+    <button class="modal-footer-btn" onclick="closeModal()">Close Details</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Ethical Hacking Training</span> | Module Syllabus Roadmap
+</footer>
+
+<script>
+// --- RED MATRIX CANVAS BACKGROUND ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(5, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ff2e2e";
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+<!-- INTERACTIVE HIGHLIGHT / BLUR LOGIC -->
+let currentFocusedElement = null;
+
+function handleCardClick(event, itemElement, title, summary, fullDetails) {
+  event.stopPropagation();
+
+  // If already focused on this element, double click opens modal detail window
+  if (currentFocusedElement === itemElement) {
+    openModal(title, summary + "\n\n" + fullDetails);
+    return;
+  }
+
+  // Set focus state
+  document.body.classList.add('focused-mode');
+  
+  if (currentFocusedElement) {
+    currentFocusedElement.classList.remove('active-focus');
+  }
+
+  itemElement.classList.add('active-focus');
+  currentFocusedElement = itemElement;
+}
+
+function resetFocus() {
+  document.body.classList.remove('focused-mode');
+  if (currentFocusedElement) {
+    currentFocusedElement.classList.remove('active-focus');
+    currentFocusedElement = null;
+  }
+}
+
+// Click anywhere on body outside card to reset blur
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.roadmap-item') && !e.target.closest('.modal-content')) {
+    resetFocus();
+  }
+});
+
+// --- MODAL POPUP LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.textContent = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+    resetFocus();
+  }
+});
+</script>
+
+</body>
+</html>

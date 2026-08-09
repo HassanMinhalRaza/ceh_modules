@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v13 | Module 03: Scanning Networks</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #030303;
+  --green: #00ff66;
+  --green-glow: rgba(0, 255, 102, 0.45);
+  --red: #ff2e2e;
+  --red-glow: rgba(255, 46, 46, 0.5);
+  --card-bg: rgba(14, 14, 20, 0.96);
+  --card-border: rgba(0, 255, 102, 0.35);
+  --text-main: #ffffff;
+  --text-muted: #d0d0d0;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(5, 5, 5, 0.75) 0%, rgba(2, 2, 2, 0.98) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION BAR --- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(5, 5, 5, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--green);
+  z-index: 999;
+}
+
+nav h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+nav ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+nav a:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* --- HERO PRESENTATION HEADER --- */
+.hero {
+  min-height: 55vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 30px;
+}
+
+.mod-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  color: var(--red);
+  background: rgba(255, 46, 46, 0.15);
+  border: 2px solid var(--red);
+  padding: 8px 24px;
+  border-radius: 30px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green-glow);
+  letter-spacing: 2px;
+  line-height: 1.25;
+}
+
+.hero p {
+  max-width: 900px;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.8;
+  color: #ffffff;
+  background: rgba(14, 14, 20, 0.92);
+  padding: 22px 30px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+}
+
+/* --- SECTIONS & TITLES --- */
+section {
+  padding: 70px 5%;
+}
+
+.section-title {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 45px;
+  text-align: center;
+  position: relative;
+  letter-spacing: 1px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 4px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 25px;
+}
+
+/* --- CARDS & HOVER ANIMATIONS --- */
+.card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: 14px;
+  border-left: 5px solid var(--green);
+  border-top: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+}
+
+.card.red-card {
+  border-left-color: var(--red);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--green-glow);
+  border-color: var(--green);
+}
+
+.card.red-card:hover {
+  box-shadow: 0 15px 35px var(--red-glow);
+  border-color: var(--red);
+}
+
+.card h3 {
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.card.red-card h3 {
+  color: var(--red);
+}
+
+.card p, .card ul {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card ul {
+  margin-left: 18px;
+  margin-top: 8px;
+}
+
+.click-hint {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* --- CODE COMMAND BOX --- */
+code.cmd {
+  background: #111;
+  color: var(--green);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* --- HIGH VISIBILITY TABLES --- */
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  text-align: left;
+}
+
+th, td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+th {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+tr:hover {
+  background: rgba(0, 255, 102, 0.08);
+  cursor: pointer;
+}
+
+/* --- DIAGRAM CONTAINER --- */
+.diagram-box {
+  background: rgba(10, 10, 15, 0.95);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 35px var(--green-glow);
+}
+
+/* --- LAB DIAGRAM SPECIAL STYLING --- */
+.lab-container {
+  background: linear-gradient(135deg, rgba(5, 15, 10, 0.95) 0%, rgba(20, 5, 10, 0.95) 100%);
+  border: 3px solid var(--green);
+  border-radius: 20px;
+  padding: 40px 20px;
+  margin-top: 30px;
+  box-shadow: 0 0 40px var(--green-glow);
+  text-align: center;
+}
+
+.lab-node {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.lab-node:hover {
+  filter: drop-shadow(0 0 15px var(--green));
+}
+
+.lab-node.attacker:hover {
+  filter: drop-shadow(0 0 15px var(--red));
+}
+
+/* --- MODAL POPUP FOCUS SYSTEM --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(16px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 25px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #0a0a0f;
+  border: 3px solid var(--green);
+  box-shadow: 0 0 60px var(--green-glow);
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 750px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 18px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.modal-body {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #e0e0e0;
+  margin-bottom: 25px;
+}
+
+.modal-btn {
+  padding: 12px 30px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 25px var(--green);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: #020202;
+  border-top: 2px solid var(--green);
+  color: #888;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  section { padding: 45px 3%; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <h2>MODULE 03</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#portscan">Port Scanning</a></li>
+    <li><a href="#icmp">ICMP</a></li>
+    <li><a href="#techniques">Techniques</a></li>
+    <li><a href="#discovery">Host Discovery</a></li>
+    <li><a href="#banner">Banner Grabbing</a></li>
+    <li><a href="#evasion">Evasion</a></li>
+    <li><a href="#lab">Hacking Lab</a></li>
+  </ul>
+</nav>
+
+<!-- HERO PRESENTATION HEADER -->
+<section class="hero" id="overview">
+  <div class="mod-badge">CEH v13 Master Syllabus</div>
+  <h1>Module 03: Scanning Networks</h1>
+  <p>
+    Process of identifying live hosts, open ports, running services, and system vulnerabilities. Learn TCP flag manipulation, host discovery, ARP scans, banner grabbing, firewall evasion, and lab setup[cite: 1].
+  </p>
+</section>
+
+<!-- TOPICS COVERED IN MODULE 03 -->
+<section>
+  <h2 class="section-title">Module Syllabus Topics</h2>
+  
+  <div class="grid">
+    <div class="card" onclick="openModal('Topics Covered', 'What we learn in this module:\n• Types of Scanning (port, Network, Vuln)\n• Scanning Techniques: SYN, ACK, XMAS, NULL\n• Discovering Live hosts (Ping sweep, ARP Scan)\n• Banner Grabbing\n• Nmap Practical (CLI)\n• Zenmap (GUI)\n• Firewall Evasion Techniques')">
+      <h3>Core Learning Objectives</h3>
+      <ul>
+        <li>Types of Scanning (Port, Network, Vulnerability)</li>
+        <li>Scanning Techniques: SYN, ACK, XMAS, NULL</li>
+        <li>Discovering Live Hosts (Ping Sweep, ARP Scan)</li>
+        <li>Banner Grabbing Methods</li>
+        <li>Nmap Practical (CLI) & Zenmap (GUI)</li>
+        <li>Firewall Evasion Techniques</li>
+      </ul>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('What is Network Scanning?', 'Definition: Process of identifying active devices, open ports, Services, and Vulnerabilities on a network. It helps ethical hackers map the network and understand potential entry points for further testing and exploitation.\n\nImportance:\n• Helps identify the attack surface\n• Assists in security assessments and audits\n• Critical for pen testing and defense strategies\n\nReal-World Example:\nKnocking on every house in a colony to see who is at home and who is on vacation. (Hostel Wi-Fi story: Scanned Wi-Fi, found hidden private router set up by staff).')">
+      <h3>Network Scanning Fundamentals</h3>
+      <p>Identifying active devices, open ports, running services, and weaknesses across a target network infrastructure.</p>
+      <p style="margin-top:8px;"><strong style="color:var(--green)">Analogy:</strong> Knocking on every house door in a neighborhood to see who is home.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- PORT SCANNING & ICMP -->
+<section id="portscan">
+  <h2 class="section-title">Port Scanning & ICMP Diagnostics</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('What is Port Scanning?', 'Definition: Port scanning is used to discover open, closed, or filtered ports on a target system. It also helps determine what services are running behind those ports.\n\nGoals:\n• Discover open ports (21, 22, 80, etc.)\n• Identify services running (e.g., Apache, MySQL)\n• Detect firewall and filtering rules\n\nTools: NMAP, NETCAT\n\nReal-World Example: Walking down a hotel corridor checking handles to see which doors are unlocked. Office printer port scan revealed an unauthenticated web interface.')">
+      <h3>Port Scanning Concepts</h3>
+      <p>Discovering open, closed, or filtered ports (e.g., 21, 22, 80) and identifying running services (Apache, MySQL) or firewall rules[cite: 1].</p>
+      <p style="margin-top:8px;"><strong style="color:var(--green)">Tools:</strong> Nmap, Netcat[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" id="icmp" onclick="openModal('ICMP Knock Knock', 'ICMP = Internet Control Message Protocol\nPing = Is the host alive?\ntraceroute = Which path did the packet take?\nICMP Type 8 = Echo Request\nICMP Type 0 = Echo Reply\n\nAttack Trick: Many IoT devices don\'t block ICMP. Hacker pings whole range, finds SmartTV IP, opens port 80... discovers unauthenticated admin panel!')">
+      <h3>ICMP Diagnostic Probing</h3>
+      <p><strong>ICMP:</strong> Internet Control Message Protocol[cite: 1].</p>
+      <p>• <strong>Ping:</strong> Is host alive?[cite: 1]<br>• <strong>Traceroute:</strong> Packet path[cite: 1]<br>• <strong>Type 8:</strong> Request | <strong>Type 0:</strong> Reply[cite: 1]</p>
+      <p style="margin-top:6px; color:var(--red);"><strong>Attack Trick:</strong> Ping range -> find SmartTV -> open port 80 admin panel[cite: 1].</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+
+  <!-- DEFENSIVE MEASURES TABLE -->
+  <div class="table-container" onclick="openModal('Defensive Measures', 'IP Element: Hacker Trick (Spoofing, Recon) -> Defense Strategy (Use VPNs, Firewalls)\nSubnet Element: Hacker Trick (Scan small ranges) -> Defense Strategy (Split network)\nICMP Element: Hacker Trick (Ping sweep) -> Defense Strategy (Disable ICMP externally)')">
+    <h3 style="padding:15px; font-family:Orbitron; color:var(--green); text-align:center;">Defensive Measures Matrix</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Element</th>
+          <th>Hacker Trick</th>
+          <th>Defense Strategy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>IP</td><td>Spoofing, Recon</td><td>Use VPNs, Firewalls</td></tr>
+        <tr><td>Subnet</td><td>Scan small ranges</td><td>Split network (Segmentation)</td></tr>
+        <tr><td>ICMP</td><td>Ping sweep</td><td>Disable ICMP externally</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SCANNING TECHNIQUES (SYN, ACK, XMAS, NULL) -->
+<section id="techniques">
+  <h2 class="section-title">Port Scanning Techniques</h2>
+
+  <div class="grid" style="margin-bottom:25px;">
+    <!-- SYN Scan -->
+    <div class="card" onclick="openModal('SYN Scan (Half-Open Scan)', 'Definition: A SYN scan, also known as a half-open scan, is used to determine which ports are open, closed, or filtered.\n\nHandshake Sequence:\n1. Attacker sends SYN\n2. Target responds with SYN+ACK (Port Open) or RST (Port Closed)\n3. Attacker sends RST to tear down connection without completing 3-way handshake.\n\nReal-World Analogy: Knock on door (SYN), owner peeks window (SYN+ACK), you disappear (RST). They get suspicious but don\'t know who it was!\n\nCommand: nmap -sS 150.1.7.104')">
+      <h3>SYN Scan (Half-Open)</h3>
+      <p>Sends SYN packet[cite: 1]. Receives SYN+ACK if open, then sends RST to terminate before connection completes[cite: 1]. Evades simple logging[cite: 1].</p>
+      <code class="cmd">nmap -sS 150.1.7.104</code>[cite: 1]
+      <span class="click-hint">Click for diagram & details ➔</span>
+    </div>
+
+    <!-- ACK Scan -->
+    <div class="card" onclick="openModal('ACK Scan', 'Definition: An ACK scan is used to determine whether a target port is filtered or unfiltered by a stateful firewall.\n\nBehavior:\n• Stateful Firewall Present: Packet(ACK) -> Blocked/No Response\n• No Firewall: Packet(ACK) -> Target responds with RST\n\nCommand: nmap -sA 150.1.7.104')">
+      <h3>ACK Scan (Firewall Mapping)</h3>
+      <p>Sends ACK packet to test firewall presence[cite: 1]. RST response = Unfiltered[cite: 1]; No response = Stateful firewall present[cite: 1].</p>
+      <code class="cmd">nmap -sA 150.1.7.104</code>[cite: 1]
+      <span class="click-hint">Click for diagram & details ➔</span>
+    </div>
+
+    <!-- XMAS Scan -->
+    <div class="card red-card" onclick="openModal('XMAS Scan (Christmas Tree Scan)', 'Definition: Sends TCP packets with FIN, PSH, and URG flags turned ON simultaneously (\"Lit up like a Christmas tree\").\n\nBehavior:\n• Port Open/Filtered: No response\n• Port Closed: Responds with TCP RST\n\nCommand: nmap -sX 150.1.7.104')">
+      <h3>XMAS Scan</h3>
+      <p>Sets FIN + PSH + URG flags simultaneously[cite: 1]. Open ports give no response[cite: 1]; closed ports reply with RST[cite: 1].</p>
+      <code class="cmd">nmap -sX 150.1.7.104</code>[cite: 1]
+      <span class="click-hint">Click for details ➔</span>
+    </div>
+
+    <!-- NULL Scan -->
+    <div class="card red-card" onclick="openModal('NULL Scan', 'Definition: Sends TCP packets with NO flags set in the header.\n\nBehavior:\n• Port Open/Filtered: No response\n• Port Closed: Responds with TCP RST\n\nUses: Stealth, Bypassing simple non-stateful firewalls.')">
+      <h3>NULL Scan</h3>
+      <p>Sends TCP packets with ZERO flags set[cite: 1]. Bypasses weak firewalls[cite: 1]. Open = No response[cite: 1]; Closed = RST reply[cite: 1].</p>
+      <span class="click-hint">Click for details ➔</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE OF SCANNING TECHNIQUES -->
+  <div class="table-container" onclick="openModal('Scan Comparison Table', 'SYN Scan: SYN flags | Detects Open: Yes (SYN-ACK) | Stealth: High | Notes: Half-open, evades logging\nACK Scan: ACK flags | Detects Open: No (maps firewall) | Stealth: Medium | Notes: Maps firewall rules\nXMAS Scan: FIN, PSH, URG | Detects Open: Yes (no response) | Stealth: High | Notes: Bypasses some firewalls\nNULL Scan: No flags | Detects Open: Yes (no response) | Stealth: Very High | Notes: Confuses basic firewalls')">
+    <h3 style="padding:15px; font-family:Orbitron; color:var(--green); text-align:center;">Technique Comparison Matrix</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Technique</th>
+          <th>Flags Used</th>
+          <th>Detect Open Ports</th>
+          <th>Stealth Level</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>SYN Scan</td><td>SYN</td><td>Yes (SYN-ACK)</td><td>High</td><td>Half-open; evades logging</td></tr>
+        <tr><td>ACK Scan</td><td>ACK</td><td>No (Maps firewall)</td><td>Medium</td><td>Maps firewall filtering rules</td></tr>
+        <tr><td>XMAS Scan</td><td>FIN, PSH, URG</td><td>Yes (No response)</td><td>High</td><td>Unusual combo; evades basic filters</td></tr>
+        <tr><td>NULL Scan</td><td>No flags</td><td>Yes (No response)</td><td>Very High</td><td>Confuses simple firewalls</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- DISCOVERING LIVE HOSTS (PING SWEEP & ARP SCAN) -->
+<section id="discovery">
+  <h2 class="section-title">Discovering Live Hosts</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Host Discovery & Ping Sweep', 'Host Discovery: Process of identifying active or live devices on a network before full scanning.\n\nPing Sweep: Sends ICMP Echo Requests to an IP range and waits for Echo Replies.\n\nCommands:\n• ip a / ifconfig (Discover subnet)\n• nmap -sn 150.1.7.104/24\n• fping -a -g 150.1.7.104/24')">
+      <h3>Ping Sweep Commands</h3>
+      <p>Sends ICMP Echo Requests across IP range to detect live hosts[cite: 1].</p>
+      <code class="cmd">nmap -sn 150.1.7.104/24</code>[cite: 1]<br>
+      <code class="cmd">fping -a -g 150.1.7.104/24</code>[cite: 1]
+      <span class="click-hint">Click for details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('ARP Scan', 'ARP (Address Resolution Protocol): Maps IP addresses (logical) to MAC addresses (physical) in a LAN.\n\nARP Scan: Sends ARP requests across local network asking \"Who has IP X? Tell me your MAC address.\"\n\nTools:\n• arp-scan --interface=eth1 150.1.7.104/24\n• netdiscover -r 150.1.7.104/24\n• nmap -sn -PR 150.1.7.104/24')">
+      <h3>ARP Scan Tools</h3>
+      <p>Maps IP to MAC addresses on local LAN segment[cite: 1].</p>
+      <code class="cmd">arp-scan --interface=eth1 150.1.7.104/24</code>[cite: 1]<br>
+      <code class="cmd">netdiscover -r 150.1.7.104/24</code>[cite: 1]<br>
+      <code class="cmd">nmap -sn -PR 150.1.7.104/24</code>[cite: 1]
+      <span class="click-hint">Click for details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- BANNER GRABBING & ADVANCED NMAP -->
+<section id="banner">
+  <h2 class="section-title">Banner Grabbing & Advanced Scans</h2>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('Banner Grabbing Overview', 'What is a Banner? Information sent by a service (Apache, OpenSSH) containing service name, version, OS info, hostname, etc.\n\nTypes:\n• Active Banner Grabbing: Attacker directly connects and sends requests (Telnet, Netcat, Curl).\n• Passive Banner Grabbing: Collects info silently by sniffing network traffic.')">
+      <h3>Banner Grabbing Methods</h3>
+      <p>Collecting service name, version, and OS details[cite: 1].</p>
+      <p>• <strong>Active:</strong> Direct request (Telnet, Netcat, Curl)[cite: 1]<br>• <strong>Passive:</strong> Silent packet sniffing[cite: 1]</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Banner Grabbing & Nmap Commands', 'Telnet Command:\ntelnet 150.1.7.104 80\nGET / HTTP/1.1\n\nNetcat Command:\nnc 150.1.7.104 80\n\nCurl Command:\ncurl -I http://150.1.7.104\n\nAdvanced Stealth/Aggressive Nmap:\nnmap -sS -sV -O -A 150.1.7.104')">
+      <h3>Execution Commands</h3>
+      <code class="cmd">telnet 150.1.7.104 80</code>[cite: 1]<br>
+      <code class="cmd">nc 150.1.7.104 80</code>[cite: 1]<br>
+      <code class="cmd">curl -I http://150.1.7.104</code>[cite: 1]<br>
+      <code class="cmd">nmap -sS -sV -O -A 150.1.7.104</code>[cite: 1]
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- FIREWALL EVASION TECHNIQUES -->
+<section id="evasion">
+  <h2 class="section-title">Firewall Evasion Techniques</h2>
+
+  <div class="table-container" onclick="openModal('Firewall Evasion Techniques', 'Fragmentation: Breaks packets into smaller pieces to evade deep packet inspection -> nmap -f 150.1.7.104\nTiming: Slows scan rate to avoid IDS/firewall rate alerts -> nmap -sS -T1 150.1.7.104\nDecoy Scan: Sends fake traffic from spoofed IPs to mask real identity -> nmap -sS -D 192.168.1.10,192.168.1.11,ME 150.1.7.104\nSpoofed IP: Forges source IP -> nmap -sS -Pn -e eth1 -S 150.1.7.101 150.1.7.104\nCustom Packets: Crafts flags manually -> nmap -sX 150.1.7.104\nSource Port Manipulation: Uses trusted ports like 53 or 20 to trick firewalls')">
+    <table>
+      <thead>
+        <tr>
+          <th>Technique</th>
+          <th>Description</th>
+          <th>Nmap Evasion Command</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Fragmentation</td><td>Breaks packets into tiny fragments to bypass inspection.</td><td><code class="cmd">nmap -f 150.1.7.104</code></td></tr>
+        <tr><td>Timing</td><td>Slows down scan rate (T1) to avoid triggering IDS alerts.</td><td><code class="cmd">nmap -sS -T1 150.1.7.104</code></td></tr>
+        <tr><td>Decoy Scan</td><td>Mixes real IP with fake decoy source IPs.</td><td><code class="cmd">nmap -sS -D 192.168.1.10,192.168.1.11,ME 150.1.7.104</code></td></tr>
+        <tr><td>Spoofed IP</td><td>Uses forged source IP to hide real attacker identity.</td><td><code class="cmd">nmap -sS -Pn -e eth1 -S 150.1.7.101 150.1.7.104</code></td></tr>
+        <tr><td>Custom Packets</td><td>Crafts custom TCP flag combinations manually.</td><td><code class="cmd">nmap -sX 150.1.7.104</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ATTRACTIVE HACKING LAB ENVIRONMENT DIAGRAM -->
+<section id="lab">
+  <h2 class="section-title">Hacking Lab Architecture</h2>
+  
+  <div class="lab-container">
+    <h3 style="font-family: Orbitron; color: var(--green); font-size: 24px;">VMNet 1 Subnet Topology (150.1.7.100/24)</h3>
+    <p style="color:var(--text-muted); margin-bottom: 20px;">
+      Isolated virtual laboratory setup featuring Attacker Kali Linux probing multiple target operating systems[cite: 1].
+    </p>
+
+    <!-- HIGH QUALITY DYNAMIC LAB SVG DIAGRAM -->
+    <svg viewBox="0 0 950 380" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow-green">
+          <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+        <filter id="glow-red">
+          <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- TOP SERVER / ROUTER (VMNet 1) -->
+      <g class="lab-node" onclick="openModal('VMNet 1 Virtual Switch', 'Gateway Subnet: 150.1.7.100/24\nHost Network Adapter managing isolated lab communications.')">
+        <rect x="360" y="20" width="230" height="60" rx="10" fill="#0d1f12" stroke="#00ff66" stroke-width="3" filter="url(#glow-green)"/>
+        <text x="475" y="45" fill="#00ff66" font-family="Orbitron" font-size="16" font-weight="900" text-anchor="middle">VMNet 1 Gateway</text>
+        <text x="475" y="65" fill="#ffffff" font-family="Poppins" font-size="13" text-anchor="middle">150.1.7.100/24</text>
+      </g>
+
+      <!-- BUS BUSBAR LINES -->
+      <line x1="475" y1="80" x2="475" y2="150" stroke="#00ff66" stroke-width="4" stroke-dasharray="6,6"/>
+      <line x1="110" y1="150" x2="840" y2="150" stroke="#00ff66" stroke-width="4" filter="url(#glow-green)"/>
+
+      <!-- VERTICAL BRANCH LINES -->
+      <line x1="110" y1="150" x2="110" y2="220" stroke="#ff2e2e" stroke-width="3"/>
+      <line x1="350" y1="150" x2="350" y2="220" stroke="#00ff66" stroke-width="3"/>
+      <line x1="600" y1="150" x2="600" y2="220" stroke="#00ff66" stroke-width="3"/>
+      <line x1="840" y1="150" x2="840" y2="220" stroke="#00ff66" stroke-width="3"/>
+
+      <!-- NODE 1: ATTACKER KALI (RED) -->
+      <g class="lab-node attacker" onclick="openModal('Attacker Kali Linux Machine', 'IP: 150.1.7.101\nInterface: eth1\n\nRole: Primary offensive machine executing Nmap scans, ARP sweeps, banner grabbing, and firewall evasion payloads.')">
+        <rect x="20" y="220" width="180" height="110" rx="10" fill="#250808" stroke="#ff2e2e" stroke-width="3" filter="url(#glow-red)"/>
+        <circle x="110" y="210" r="12" fill="#ff2e2e"/>
+        <text x="110" y="250" fill="#ff2e2e" font-family="Orbitron" font-size="15" font-weight="900" text-anchor="middle">KALI ATTACKER</text>
+        <text x="110" y="275" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">eth1: 150.1.7.101</text>
+        <text x="110" y="295" fill="#ff8888" font-family="Poppins" font-size="11" text-anchor="middle">[Pen-Tester Node]</text>
+      </g>
+
+      <!-- NODE 2: VICTIM 1 WINDOWS 10 -->
+      <g class="lab-node" onclick="openModal('Victim Machine 1', 'IP: 150.1.7.102\nOS: Windows 10\n\nRole: Endpoint target for host discovery and port scanning audits.')">
+        <rect x="260" y="220" width="180" height="110" rx="10" fill="#0b1a10" stroke="#00ff66" stroke-width="2"/>
+        <text x="350" y="250" fill="#00ff66" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">VICTIM 1</text>
+        <text x="350" y="275" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">150.1.7.102</text>
+        <text x="350" y="295" fill="#aaaaaa" font-family="Poppins" font-size="11" text-anchor="middle">Windows 10</text>
+      </g>
+
+      <!-- NODE 3: VICTIM 2 WINDOWS 7 -->
+      <g class="lab-node" onclick="openModal('Victim Machine 2', 'IP: 150.1.7.103\nOS: Windows 7\n\nRole: Legacy target machine for vulnerability assessment.')">
+        <rect x="510" y="220" width="180" height="110" rx="10" fill="#0b1a10" stroke="#00ff66" stroke-width="2"/>
+        <text x="600" y="250" fill="#00ff66" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">VICTIM 2</text>
+        <text x="600" y="275" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">150.1.7.103</text>
+        <text x="600" y="295" fill="#aaaaaa" font-family="Poppins" font-size="11" text-anchor="middle">Windows 7</text>
+      </g>
+
+      <!-- NODE 4: METASPLOITABLE 2 -->
+      <g class="lab-node" onclick="openModal('Metasploitable 2', 'IP: 150.1.7.104\nOS: Intentionally Vulnerable Linux\n\nRole: Target server running intentionally vulnerable services (FTP, SSH, Apache) for banner grabbing and scanning labs.')">
+        <rect x="750" y="220" width="180" height="110" rx="10" fill="#0b1a10" stroke="#00ff66" stroke-width="2"/>
+        <text x="840" y="250" fill="#00ff66" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">METASPLOITABLE</text>
+        <text x="840" y="275" fill="#ffffff" font-family="Poppins" font-size="12" text-anchor="middle">150.1.7.104</text>
+        <text x="840" y="295" fill="#aaaaaa" font-family="Poppins" font-size="11" text-anchor="middle">Linux Server</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- MODAL POPUP CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description...</div>
+    <button class="modal-btn" onclick="closeModal()">Close Focus View</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Hassan Minhal Raza</span> | CEH v13 Complete Module 03 Guide
+</footer>
+
+<script>
+// --- MATRIX CANVAS ANIMATION (RED & GREEN SYMBOLS) ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(3, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillStyle = (i % 5 === 0) ? "#ff2e2e" : "#00ff66";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// --- MODAL POPUP FOCUS LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.innerText = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>

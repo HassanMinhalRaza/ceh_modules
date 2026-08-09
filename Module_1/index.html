@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v13 | Module 01: Introduction to Ethical Hacking</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #030303;
+  --green: #00ff66;
+  --green-glow: rgba(0, 255, 102, 0.45);
+  --red: #ff2e2e;
+  --red-glow: rgba(255, 46, 46, 0.5);
+  --card-bg: rgba(14, 14, 20, 0.96);
+  --card-border: rgba(0, 255, 102, 0.35);
+  --text-main: #ffffff;
+  --text-muted: #d0d0d0;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  position: relative;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(5, 5, 5, 0.75) 0%, rgba(2, 2, 2, 0.98) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* --- NAVIGATION BAR --- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4%;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(5, 5, 5, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--green);
+  z-index: 999;
+}
+
+nav h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+nav ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+nav a:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* --- HERO PRESENTATION HEADER --- */
+.hero {
+  min-height: 60vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 20px 30px;
+}
+
+.mod-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  color: var(--red);
+  background: rgba(255, 46, 46, 0.15);
+  border: 2px solid var(--red);
+  padding: 8px 24px;
+  border-radius: 30px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 70px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green-glow);
+  letter-spacing: 2px;
+  line-height: 1.25;
+}
+
+.hero p {
+  max-width: 900px;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.8;
+  color: #ffffff;
+  background: rgba(14, 14, 20, 0.92);
+  padding: 22px 30px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+}
+
+/* --- SECTIONS & TITLES --- */
+section {
+  padding: 70px 5%;
+}
+
+.section-title {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 45px;
+  text-align: center;
+  position: relative;
+  letter-spacing: 1px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 4px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 25px;
+}
+
+/* --- CARDS & HOVER ANIMATIONS --- */
+.card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: 14px;
+  border-left: 5px solid var(--green);
+  border-top: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+}
+
+.card.red-card {
+  border-left-color: var(--red);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px var(--green-glow);
+  border-color: var(--green);
+}
+
+.card.red-card:hover {
+  box-shadow: 0 15px 35px var(--red-glow);
+  border-color: var(--red);
+}
+
+.card h3 {
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.card.red-card h3 {
+  color: var(--red);
+}
+
+.card p, .card ul {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card ul {
+  margin-left: 18px;
+  margin-top: 8px;
+}
+
+.click-hint {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* --- HIGH VISIBILITY TABLES --- */
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  text-align: left;
+}
+
+th, td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+th {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+tr:hover {
+  background: rgba(0, 255, 102, 0.08);
+  cursor: pointer;
+}
+
+/* --- DIAGRAM & VISUAL COMPONENT CONTAINERS --- */
+.diagram-box {
+  background: rgba(10, 10, 15, 0.95);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.diagram-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 35px var(--green-glow);
+}
+
+/* System Architecture Stack */
+.stack-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 650px;
+  margin: 25px auto;
+}
+
+.stack-layer {
+  padding: 18px;
+  border-radius: 8px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(0,0,0,0.8);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-align: center;
+}
+
+.stack-layer:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 25px #fff;
+}
+
+.layer-user { background: #ff5500; color: #fff; }
+.layer-app { background: var(--green); color: #000; }
+.layer-os { background: #0099ff; color: #fff; }
+.layer-hw { background: var(--red); color: #fff; }
+
+/* CEH CHM FLOW visual */
+.chm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.chm-box {
+  background: rgba(0, 255, 102, 0.08);
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  padding: 15px;
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  color: #fff;
+  transition: all 0.3s ease;
+}
+
+.chm-box.red-chm {
+  border-color: var(--red);
+  background: rgba(255, 46, 46, 0.08);
+}
+
+.chm-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px var(--green);
+}
+
+.chm-box.red-chm:hover {
+  box-shadow: 0 0 20px var(--red);
+}
+
+/* CEH BIG BANNER */
+.ceh-banner {
+  background: linear-gradient(135deg, rgba(20, 5, 5, 0.95) 0%, rgba(5, 15, 5, 0.95) 100%);
+  border: 3px solid var(--red);
+  border-radius: 20px;
+  padding: 50px 25px;
+  text-align: center;
+  box-shadow: 0 0 50px var(--red-glow);
+  margin-top: 35px;
+  cursor: pointer;
+}
+
+.ceh-giant {
+  font-size: clamp(70px, 14vw, 150px);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 0 40px var(--red), 0 0 80px var(--green);
+  letter-spacing: 6px;
+  line-height: 1;
+  margin: 15px 0;
+}
+
+/* --- MODAL POPUP FOCUS SYSTEM --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(16px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 25px;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  background: #0a0a0f;
+  border: 3px solid var(--green);
+  box-shadow: 0 0 60px var(--green-glow);
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 750px;
+  width: 100%;
+  transform: scale(0.7) translateY(50px);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  color: #fff;
+}
+
+.modal-backdrop.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-title {
+  font-size: 28px;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  margin-bottom: 18px;
+  text-shadow: 0 0 15px var(--green-glow);
+}
+
+.modal-body {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #e0e0e0;
+  margin-bottom: 25px;
+}
+
+.modal-btn {
+  padding: 12px 30px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 25px var(--green);
+}
+
+/* --- FOOTER --- */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: #020202;
+  border-top: 2px solid var(--green);
+  color: #888;
+  font-size: 14px;
+}
+
+footer span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  section { padding: 45px 3%; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="overlay"></div>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <h2>MODULE 01</h2>
+  <ul>
+    <li><a href="#foundations">Foundations</a></li>
+    <li><a href="#terms">Terminologies</a></li>
+    <li><a href="#payload">Payload</a></li>
+    <li><a href="#roles">Cyber Roles</a></li>
+    <li><a href="#chm">Methodology</a></li>
+    <li><a href="#osi">OSI Model</a></li>
+    <li><a href="#transport">Transport Layer</a></li>
+    <li><a href="#hardware">Networking</a></li>
+    <li><a href="#ipclass">IP Classification</a></li>
+  </ul>
+</nav>
+
+<!-- HERO PRESENTATION HEADER -->
+<section class="hero" id="foundations">
+  <div class="mod-badge">CEH v13 Master Syllabus</div>
+  <h1>Module 01: Introduction to Ethical Hacking</h1>
+  <p>
+    <strong>What is Ethical Hacking?</strong><br>
+    Ethical hacking involves legally breaking into systems and networks to test their security. Ethical hackers, also known as white-hat hackers, help organizations identify vulnerabilities before malicious hackers can exploit them.
+  </p>
+</section>
+
+<!-- ESSENTIAL TERMINOLOGIES 1 -->
+<section id="terms">
+  <h2 class="section-title">Essential Terminologies</h2>
+  <div class="grid">
+
+    <div class="card" onclick="openModal('Cyber', 'Digital assets (servers, PC, gadgets, with IP address) connected over the internet.\n\nKey Formula: (Internet + Connected device with IP address)')">
+      <h3>Cyber</h3>
+      <p>Digital assets, (servers, pc, gadgets, with IP address) connected over the internet.<br><br><strong style="color:var(--green)">Formula:</strong> (Internet + Connected device with IP address)</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Cyber Space', 'Virtual environment comprised of digital assets on internet where digital communication and interaction occur.')">
+      <h3>Cyber Space</h3>
+      <p>Virtual environment comprised of digital assets on internet where digital communication and interaction occur.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Digital Assets', 'The Services, online, for business purposes.')">
+      <h3>Digital Assets</h3>
+      <p>The Services, online, for business purposes.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Cyber Security', 'Protection of digital assets in order to maintain business continuity.')">
+      <h3>Cyber Security</h3>
+      <p>Protection of digital assets in order to maintain business continuity.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Vulnerability', 'Vulnerability is a weakness that can be exploited to cause harm.')">
+      <h3>Vulnerability</h3>
+      <p>Vulnerability is a weakness that can be exploited to cause harm.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Exploit', 'A proven way to breach the security of a system or network. OR A method or code used to take advantage of a vulnerability.')">
+      <h3>Exploit</h3>
+      <p>A proven way to breach the security of a system or network. OR A method or code used to take advantage of a vulnerability.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Daisy Chaining', 'Linking multiple exploits together to escalate an attack.')">
+      <h3>Daisy Chaining</h3>
+      <p>Linking multiple exploits together to escalate an attack.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Zero-Day Vulnerability', 'A security flaw unknown to the software maker.')">
+      <h3>Zero-Day Vulnerability</h3>
+      <p>A security flaw unknown to the software maker.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Zero-Day Exploit', 'An attack that targets a zero-day vulnerability before it\'s patched.')">
+      <h3>Zero-Day Exploit</h3>
+      <p>An attack that targets a zero-day vulnerability before it's patched.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Hack Value', 'The perceived worth or coolness of a hack within the hacker community.')">
+      <h3>Hack Value</h3>
+      <p>The perceived worth or coolness of a hack within the hacker community.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Hijacking', 'Taking control of a system, session, or communication without authorization.')">
+      <h3>Hijacking</h3>
+      <p>Taking control of a system, session, or communication without authorization.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Backdoor', 'Hidden methods or tools that allow unauthorized access to a system, bypassing normal security.')">
+      <h3>Backdoor</h3>
+      <p>Hidden methods or tools that allow unauthorized access to a system, bypassing normal security.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Threat vs Risk', 'Threat: A potential danger that can exploit a vulnerability.\nRisk: The potential impact of a threat exploiting a vulnerability.')">
+      <h3>Threat & Risk</h3>
+      <p><strong>Threat:</strong> A potential danger that can exploit a vulnerability.<br><strong>Risk:</strong> The potential impact of a threat exploiting a vulnerability.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- PAYLOAD CONCEPT & MISSILE DIAGRAM -->
+<section id="payload">
+  <h2 class="section-title">Payload Mechanics & Missile Analogy</h2>
+  <div class="diagram-box" onclick="openModal('Payload & Missile Analogy', 'Payload: The part of an exploit that performs intended malicious action, such as destroying data, creating backdoors, and hijacking computers.\n\nAnalogy: Payload is the Front of the Missile (The Warhead delivering damage). Recovery System, Payload, Pressurisation, Ethanol-Tank, LOX-Tank, Fins, and Engine form the complete rocket delivery vehicle.')">
+    <h3 style="font-family: Orbitron; font-size: 24px; color: var(--green);">Payload = Front of the Missile</h3>
+    <p style="color: var(--text-muted); max-width: 800px; margin: 12px auto; font-size: 16px;">
+      <strong>Payload:</strong> The part of an exploit that performs intended malicious action. Such as destroying, creating backdoors and hijacking computer. (Payload is front of missile)
+    </p>
+
+    <!-- ROCKET DIAGRAM -->
+    <svg viewBox="0 0 900 160" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <!-- Engine Fins -->
+      <path d="M 800 50 L 870 10 L 870 50 Z" fill="#ff2e2e"/>
+      <path d="M 800 110 L 870 150 L 870 110 Z" fill="#ff2e2e"/>
+      <!-- Engine Nozzle -->
+      <path d="M 840 65 L 890 55 L 890 105 L 840 95 Z" fill="#555"/>
+      
+      <!-- Body Sections -->
+      <rect x="680" y="50" width="120" height="60" fill="#1e1e28" stroke="#00ff66" stroke-width="2"/>
+      <text x="740" y="85" fill="#fff" font-family="Poppins" font-size="11" text-anchor="middle">LOX-Tank / Fins</text>
+
+      <rect x="530" y="50" width="140" height="60" fill="#252535" stroke="#00ff66" stroke-width="2"/>
+      <text x="600" y="85" fill="#fff" font-family="Poppins" font-size="11" text-anchor="middle">Ethanol-Tank</text>
+
+      <rect x="390" y="50" width="130" height="60" fill="#1e1e28" stroke="#00ff66" stroke-width="2"/>
+      <text x="455" y="85" fill="#fff" font-family="Poppins" font-size="11" text-anchor="middle">Pressurisation</text>
+
+      <rect x="250" y="50" width="130" height="60" fill="#3a1010" stroke="#ff2e2e" stroke-width="2"/>
+      <text x="315" y="85" fill="#ff2e2e" font-family="Orbitron" font-size="12" font-weight="bold" text-anchor="middle">PAYLOAD</text>
+
+      <!-- Recovery / Nose Cone (Front of Missile) -->
+      <path d="M 250 50 C 140 50, 90 80, 70 80 C 90 80, 140 110, 250 110 Z" fill="#ff2e2e" stroke="#fff" stroke-width="2"/>
+      <text x="170" y="85" fill="#fff" font-family="Poppins" font-size="11" text-anchor="middle">Recovery System</text>
+
+      <text x="160" y="145" fill="#ff2e2e" font-family="Orbitron" font-size="12" font-weight="bold" text-anchor="middle">FRONT OF MISSILE (WARHEAD)</text>
+      <text x="600" y="145" fill="#00ff66" font-family="Orbitron" font-size="12" font-weight="bold" text-anchor="middle">EXPLOIT DELIVERY BODY</text>
+    </svg>
+  </div>
+</section>
+
+<!-- CORE CYBER ROLES -->
+<section id="roles">
+  <h2 class="section-title">Cybersecurity Operational Roles</h2>
+  <div class="grid">
+    <div class="card" onclick="openModal('Offensive Role', 'Ethical Hacking / Pen-Testing: Simulating real attacks to discover vulnerabilities.')">
+      <h3>Offensive Role</h3>
+      <p><strong>Ethical Hacking / Pen-Testing:</strong> Active penetration testing to identify weaknesses before attackers do.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Defensive Role', 'Actions and strategies used to protect systems from cyber threats and attacks. (NGFW, NGIPs, NAC, Sandboxing, WAF Etc)')">
+      <h3>Defensive Role</h3>
+      <p>Actions & strategies used to protect systems.<br><br><strong style="color:var(--green)">Technologies:</strong> NGFW, NGIPs, NAC, Sandboxing, WAF Etc.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('SOC Role', 'SOC (Security Operation Center): A centralized team and facility that monitors, detects, analyzes, and responds to cybersecurity threats in real time. (Improve visibility, security controls) SIEM, SPLUNK, WAZUH etc.')">
+      <h3>SOC (Security Operations Center)</h3>
+      <p>Centralized team monitoring, detecting, analyzing & responding to threats in real time.<br><br><strong style="color:var(--green)">Tools:</strong> SIEM, SPLUNK, WAZUH etc.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+
+    <div class="card" onclick="openModal('Forensics Analyst Role', 'Forensics analyst: A cybersecurity expert who investigates digital evidence to uncover how a security incident happened and who was responsible.')">
+      <h3>Forensics Analyst</h3>
+      <p>Cybersecurity expert who investigates digital evidence to uncover how a security incident happened and who was responsible.</p>
+      <span class="click-hint">Click to expand details ➔</span>
+    </div>
+  </div>
+</section>
+
+<!-- ETHICAL HACKING VS PEN TESTING & COMPARISON TABLE -->
+<section id="comparison">
+  <h2 class="section-title">Ethical Hacking vs Penetration Testing</h2>
+
+  <div class="grid" style="margin-bottom: 25px;">
+    <div class="card" onclick="openModal('Ethical Hacking Definition', 'Ethical Hacking is broader and continuous process focusing on overall security improvement. (Identify weakness but can\'t exploit)')">
+      <h3>Ethical Hacking</h3>
+      <p>Broader and continuous process focusing on overall security improvement. (Identify weakness but can't exploit)</p>
+    </div>
+
+    <div class="card" onclick="openModal('Penetration Testing Definition', 'Penetration Testing is a structured target and conducted periodically to validate specific security measure.')">
+      <h3>Penetration Testing</h3>
+      <p>Structured target and conducted periodically to validate specific security measure.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Hacking / Ethical Hacking - Common Points', 'Common Points between Hacking and Ethical Hacking:\n• Both use hacking tools, tricks and techniques to identify Vulnerabilities\n• Gaining access of target\n• Perform certain action')">
+      <h3>Common Points</h3>
+      <ul>
+        <li>Both use hacking tools, tricks and techniques to identify Vulnerabilities</li>
+        <li>Gaining access of target</li>
+        <li>Perform certain action</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="table-container" onclick="openModal('Difference: Hacking vs Ethical Hacking', 'Intent: Destructive/Malicious vs Constructive/Identify vulnerabilities to improve defensive posture\nLegality: Illegal vs Legal\nPermissions: Without permissions vs With permissions (Scope & limitations)\nGoal: Steal data, cause damage vs Report & Remediate issues')">
+    <table>
+      <thead>
+        <tr>
+          <th>Difference</th>
+          <th>Hacking</th>
+          <th>Ethical Hacking</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Intent</td>
+          <td style="color:#ff5555;">Destructive / Malicious</td>
+          <td style="color:#55ff55;">Constructive / Identify vulnerabilities to improve defensive posture</td>
+        </tr>
+        <tr>
+          <td>Legality</td>
+          <td style="color:#ff5555;">Illegal</td>
+          <td style="color:#55ff55;">Legal</td>
+        </tr>
+        <tr>
+          <td>Permissions</td>
+          <td style="color:#ff5555;">Without permissions</td>
+          <td style="color:#55ff55;">With permissions (Scope & limitations)</td>
+        </tr>
+        <tr>
+          <td>Goal</td>
+          <td style="color:#ff5555;">Steal data, cause damage</td>
+          <td style="color:#55ff55;">Report & Remediate issues</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- HACKER TYPES -->
+<section id="hackers">
+  <h2 class="section-title">Hacker Classifications</h2>
+  <div class="grid">
+    <div class="card" onclick="openModal('White Hats', 'White hats Hackers: Ethical Hacker / Penetration testing')">
+      <h3>White Hat Hackers</h3>
+      <p>Ethical Hacker / Penetration testing</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Black Hats', 'Black hats Hackers: Malicious hackers who break into systems illegally.')">
+      <h3>Black Hat Hackers</h3>
+      <p>Malicious hackers who break into systems illegally.</p>
+    </div>
+
+    <div class="card" onclick="openModal('Gray Hats', 'Gray hats Hackers: Hackers who break rules but not with bad intent.')">
+      <h3>Gray Hat Hackers</h3>
+      <p>Hackers who break rules but not with bad intent.</p>
+    </div>
+
+    <div class="card" onclick="openModal('Blue Hats', 'Blue hats Hackers: Hackers hired to test systems for bugs before launch.')">
+      <h3>Blue Hat Hackers</h3>
+      <p>Hackers hired to test systems for bugs before launch.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Red Hats', 'Red hats Hackers: Vigilante hackers who fight black hats using aggressive methods.')">
+      <h3>Red Hat Hackers</h3>
+      <p>Vigilante hackers who fight black hats using aggressive methods.</p>
+    </div>
+
+    <div class="card" onclick="openModal('Green Hats', 'Green hats Hackers: New or beginner hackers eager to learn.')">
+      <h3>Green Hat Hackers</h3>
+      <p>New or beginner hackers eager to learn.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Hacktivists', 'Hacktivists: Hackers with a political or social agenda.')">
+      <h3>Hacktivists</h3>
+      <p>Hackers with a political or social agenda.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Suicide Hackers', 'Suicide Hackers: Hackers who attack without concern for consequences or capture.')">
+      <h3>Suicide Hackers</h3>
+      <p>Hackers who attack without concern for consequences or capture.</p>
+    </div>
+
+    <div class="card" onclick="openModal('Script Kiddies', 'Script Kiddies: Inexperienced users who run tools without understanding them.')">
+      <h3>Script Kiddies</h3>
+      <p>Inexperienced users who run tools without understanding them.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Cyber Terrorist', 'Cyber Terrorist: Hackers who cause fear or harm for ideological or political reasons.')">
+      <h3>Cyber Terrorists</h3>
+      <p>Hackers who cause fear or harm for ideological or political reasons.</p>
+    </div>
+
+    <div class="card" onclick="openModal('Corporate Spies', 'Corporates spies: Hackers hired to steal trade secrets or sensitive business info.')">
+      <h3>Corporate Spies</h3>
+      <p>Hackers hired to steal trade secrets or sensitive business info.</p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('State Sponsored Hacker', 'State sponsored Hacker: Government-backed hackers targeting other nations or entities.')">
+      <h3>State-Sponsored Hackers</h3>
+      <p>Government-backed hackers targeting other nations or entities.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CEH BANNER -->
+<section id="ceh">
+  <div class="ceh-banner" onclick="openModal('Why CEH?', 'Hire a CEH. He can Protect and Defend your network from attacks.\n\nCertified Ethical Hacker (CEH) certification by EC-Council validates expertise in defensive and offensive network security.')">
+    <h2 style="font-family: Orbitron; font-size: 28px; color: #fff;">Hire a CEH. He can <span style="color:var(--red);">Protect</span> and <span style="color:var(--red);">Defend</span> your network from attacks</h2>
+    <div class="ceh-giant">C|EH</div>
+    <p style="font-size: 20px; color: var(--green); font-family: Orbitron; font-weight: 700;">
+      Certified Ethical Hacker
+    </p>
+  </div>
+</section>
+
+<!-- NETWORK SECURITY PROCESS & ATTACK TYPES -->
+<section>
+  <h2 class="section-title">Network Security & System Architecture</h2>
+  
+  <div class="grid" style="margin-bottom:25px;">
+    <div class="card" onclick="openModal('Network Security as a Continuous Process', 'Network security is a continuous process built around a security policy.\n\nStep 1: Secure\nStep 2: Monitor\nStep 3: Test\nStep 4: Improve')">
+      <h3>Continuous Process</h3>
+      <p>Network security is a continuous process built around a security policy.</p>
+      <ul>
+        <li><strong>Step 1:</strong> Secure</li>
+        <li><strong>Step 2:</strong> Monitor</li>
+        <li><strong>Step 3:</strong> Test</li>
+        <li><strong>Step 4:</strong> Improve</li>
+      </ul>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Types Of Attacks', 'Vectors:\n• Internal\n• External\n• Structured\n• Unstructured')">
+      <h3>Types Of Attacks</h3>
+      <ul>
+        <li>Internal</li>
+        <li>External</li>
+        <li>Structured</li>
+        <li>Unstructured</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="diagram-box" onclick="openModal('System Layers', 'Hierarchy of System Security Layers:\nUser ---> Application ---> Operating System ---> Hardware')">
+    <h3 style="font-family: Orbitron; color: var(--green);">System Layer Hierarchy</h3>
+    <div class="stack-container">
+      <div class="stack-layer layer-user">User</div>
+      <div class="stack-layer layer-app">Application</div>
+      <div class="stack-layer layer-os">Operating System</div>
+      <div class="stack-layer layer-hw">Hardware</div>
+    </div>
+  </div>
+</section>
+
+<!-- CEH HACKING METHODOLOGY CHM -->
+<section id="chm">
+  <h2 class="section-title">CEH Hacking Methodology (CHM)</h2>
+  
+  <div class="diagram-box" onclick="openModal('CEH Hacking Methodology CHM', 'Recon Phase:\n1. Footprinting\n2. Scanning\n3. Enumeration\n4. Vulnerability Analysis\n\nSystem Hacking Phase:\n- Gaining Access (Cracking Passwords, Vulnerability Exploitation)\n- Escalating Privileges\n- Maintaining Access (Executing Applications, Hiding Files)\n- Clearing Logs / Covering Tracks')">
+    <h3 style="font-family: Orbitron; color: var(--green);">Phase 1: Recon & Analysis ➔ Phase 2: System Hacking</h3>
+    
+    <div class="chm-grid">
+      <div class="chm-box">1. Footprinting</div>
+      <div class="chm-box">2. Scanning</div>
+      <div class="chm-box">3. Enumeration</div>
+      <div class="chm-box">4. Vulnerability Analysis</div>
+    </div>
+
+    <h4 style="margin-top:25px; font-family:Orbitron; color:var(--red);">System Hacking Execution Flow:</h4>
+    <div class="chm-grid">
+      <div class="chm-box red-chm">Gaining Access (Passwords/Exploitation)</div>
+      <div class="chm-box red-chm">Escalating Privileges</div>
+      <div class="chm-box red-chm">Maintaining Access (Apps/Hiding Files)</div>
+      <div class="chm-box red-chm">Clearing Logs / Covering Tracks</div>
+    </div>
+  </div>
+</section>
+
+<!-- OSI MODEL SECTION -->
+<section id="osi">
+  <h2 class="section-title">OSI 7-Layer Model</h2>
+  
+  <p style="text-align: center; color: var(--green); font-size: 17px; margin-bottom: 20px; font-weight: 700;">
+    Trick to Remember: "All People Seem To Need Data Processing" (Top to Bottom)
+  </p>
+
+  <div class="card" style="margin-bottom:20px;" onclick="openModal('OSI Model Definition', 'The Open Systems Interconnection (OSI) model is a conceptual framework that standardizes the functions of a telecommunication or computing system into seven abstract layers. This model helps vendors and developers create interoperable network devices and software.')">
+    <h3>Definition</h3>
+    <p>The Open Systems Interconnection (OSI) model is a conceptual framework that standardizes the functions of a telecommunication or computing system into seven abstract layers. Helps vendors create interoperable devices.</p>
+  </div>
+
+  <div class="table-container" onclick="openModal('OSI Model Layers', '7: Application - User interaction, network services - HTTP, FTP, DNS\n6: Presentation - Data formatting, encryption, compression - SSL/TLS, JPEG\n5: Session - Connection control, session management - NetBIOS, RPC\n4: Transport - Reliable data transfer, error recovery - TCP, UDP\n3: Network - Path selection, logical addressing - IP, ICMP\n2: Data Link - MAC addressing, error detection - Ethernet, ARP\n1: Physical - Transmission of bits over media - Cables, Hubs')">
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Name</th>
+          <th>Function</th>
+          <th>Example Protocols</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>7</td><td>Application</td><td>User interaction, network services</td><td>HTTP, FTP, DNS</td></tr>
+        <tr><td>6</td><td>Presentation</td><td>Data formatting, encryption, compression</td><td>SSL/TLS, JPEG</td></tr>
+        <tr><td>5</td><td>Session</td><td>Connection control, session management</td><td>NetBIOS, RPC</td></tr>
+        <tr><td>4</td><td>Transport</td><td>Reliable data transfer, error recovery</td><td>TCP, UDP</td></tr>
+        <tr><td>3</td><td>Network</td><td>Path selection, logical addressing</td><td>IP, ICMP</td></tr>
+        <tr><td>2</td><td>Data Link</td><td>MAC addressing, error detection</td><td>Ethernet, ARP</td></tr>
+        <tr><td>1</td><td>Physical</td><td>Transmission of bits over media</td><td>Cables, Hubs</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- HYPERVISOR & TRANSPORT LAYER & HANDSHAKE -->
+<section id="transport">
+  <h2 class="section-title">Hypervisor & Transport Layer Deep Dive</h2>
+
+  <div class="grid" style="margin-bottom:25px;">
+    <div class="card" onclick="openModal('What Is a Hypervisor?', 'Software/Hardware/OS layer that manages and splits host resources to create virtualized operating systems (VMs).')">
+      <h3>What Is a Hypervisor?</h3>
+      <p>Software/hardware layer interfacing Hardware/OS to create and manage virtualized operating systems.</p>
+    </div>
+
+    <div class="card" onclick="openModal('Protocols at Transport Layer', 'Transmission Control Protocol (TCP): Reliable, connection-oriented protocol\nUser Datagram Protocol (UDP): Fast, connectionless, no guarantees')">
+      <h3>Transport Layer Protocols</h3>
+      <p>Responsible for end-to-end communication between devices.</p>
+      <ul>
+        <li><strong>TCP:</strong> Reliable, connection-oriented protocol</li>
+        <li><strong>UDP:</strong> Fast, connectionless, no guarantees</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="table-container" onclick="openModal('Functions of the Transport Layer', 'Segmentation: Breaks large data into smaller packets (segments)\nReassembly: Reconstructs data segments into original message\nReliable Delivery: Ensures data is delivered without errors, in order, completely (TCP)\nError Detection & Recovery: Detects errors and retransmits lost segments\nFlow Control: Controls data flow rate to prevent overwhelming receiver\nMultiplexing/Demultiplexing: Allows multiple apps to use network using port numbers\nConnection Establishment: Manages setup/termination of session (3-way handshake)')">
+    <table>
+      <thead>
+        <tr>
+          <th>Function</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Segmentation</td><td>Breaks large data into smaller packets (segments) for transmission.</td></tr>
+        <tr><td>Reassembly</td><td>Reconstructs data segments into the original message at the receiving end.</td></tr>
+        <tr><td>Reliable Delivery</td><td>Ensures data is delivered without errors, in order, and completely (TCP).</td></tr>
+        <tr><td>Error Detection & Recovery</td><td>Detects errors in transmission and retransmits lost or damaged segments.</td></tr>
+        <tr><td>Flow Control</td><td>Prevents overwhelming the receiver by controlling the data flow rate.</td></tr>
+        <tr><td>Multiplexing/Demultiplexing</td><td>Allows multiple apps to use the network at once using port numbers.</td></tr>
+        <tr><td>Connection Establishment</td><td>Manages setup and termination of a session (like TCP's 3-way handshake).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid" style="margin-top:25px;">
+    <div class="diagram-box" onclick="openModal('3-Way TCP Handshake', 'Sequence:\n1. Client --- SYN ---> Server\n2. Client <--- SYN + ACK --- Server\n3. Client --- ACK ---> Server')">
+      <h3 style="color:var(--green); font-family:Orbitron;">3-Way TCP Handshake</h3>
+      <p style="font-size:18px; color:#fff; margin-top:10px;">
+        Client <span style="color:var(--green)">--- SYN ---></span> Server<br>
+        Client <span style="color:var(--red)"><--- SYN + ACK ---</span> Server<br>
+        Client <span style="color:var(--green)">--- ACK ---></span> Server
+      </p>
+    </div>
+
+    <div class="card red-card" onclick="openModal('Syn Flooding Attack', 'Syn Flooding Attack: Client sends SYN instead of ACK, keeping connections half-open to exhaust server resources.')">
+      <h3>Syn Flooding Attack</h3>
+      <p>Client sends <strong>SYN</strong> requests repeatedly instead of sending final <strong>ACK</strong>, filling server memory queues with half-open connections.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HARDWARE, SPOOFING & POSTURE -->
+<section id="hardware">
+  <h2 class="section-title">Networking Hardware & MAC Spoofing</h2>
+
+  <div class="grid" style="margin-bottom:25px;">
+    <div class="card" onclick="openModal('Types of Transmission', 'Uni-Cast: One-to-One\nMulti-Cast: One-to-Few\nBroad-Cast: One-to-Everyone')">
+      <h3>Types of Transmission</h3>
+      <ul>
+        <li><strong>Uni-Cast:</strong> One-to-One</li>
+        <li><strong>Multi-Cast:</strong> One-to-Few</li>
+        <li><strong>Broad-Cast:</strong> One-to-Everyone</li>
+      </ul>
+    </div>
+
+    <div class="card red-card" onclick="openModal('MAC Address & Spoofing', 'MAC (Media Access Control): Layer 2 hardware address, 48-bit Burn In Address (BIA), NIC Address, Manufacturer Address, Ethernet Address.\n\nSpoofing: Trying to pretend someone whom you are not.\nTool: TMAC -> Mac Address Changer')">
+      <h3>MAC Address & Spoofing</h3>
+      <p>Layer 2 48-bit Burn in Address (BIA) on NIC.</p>
+      <p><strong>Spoofing:</strong> Faking identity. <br><strong style="color:var(--green)">Tool:</strong> TMAC -> Mac Address Changer</p>
+    </div>
+  </div>
+
+  <div class="table-container" onclick="openModal('Comparison: Hub vs Switch vs Router', 'Hub: Layer 1 Physical, No intelligence (repeats signals), Broadcast to all ports\nSwitch: Layer 2 Data Link, Moderate (uses MAC addresses), Unicast/Selective via MAC table\nRouter: Layer 3 Network, High (uses IP addresses), Routed/Forwarded based on IP')">
+    <table>
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>Hub</th>
+          <th>Switch</th>
+          <th>Router</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>OSI Layer</td><td>Layer 1 – Physical</td><td>Layer 2 – Data Link</td><td>Layer 3 – Network</td></tr>
+        <tr><td>Intelligence</td><td>No intelligence – just repeats signals</td><td>Moderate – uses MAC addresses</td><td>High – uses IP addresses</td></tr>
+        <tr><td>Transmission Type</td><td>Broadcast to all ports</td><td>Unicast/Selective via MAC table</td><td>Routed/Forwarded based on IP</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:25px;" onclick="openModal('Network Posture Assessment', 'Definition: Process of evaluating an organization\'s overall network security to identify vulnerabilities, misconfigurations, and compliance gaps.\n\nKey Objectives:\n• Assess firewall, router, and switch configurations\n• Identify open ports and exposed services\n• Check patch levels and OS vulnerabilities\n• Evaluate endpoint security posture\n• Detect unauthorized devices or access points\n• Verify compliance with security policies and standards')">
+    <h3>Network Posture Assessment</h3>
+    <p>Evaluating overall network security to identify vulnerabilities, misconfigurations, and compliance gaps.</p>
+    <ul style="margin-top:10px;">
+      <li>Assess firewall, router, and switch configurations</li>
+      <li>Identify open ports and exposed services</li>
+      <li>Check patch levels and OS vulnerabilities</li>
+      <li>Evaluate endpoint security posture</li>
+      <li>Detect unauthorized devices or access points</li>
+      <li>Verify compliance with security policies and standards</li>
+    </ul>
+  </div>
+</section>
+
+<!-- IP ADDRESS CLASSIFICATION TABLE -->
+<section id="ipclass">
+  <h2 class="section-title">IP Address Classification Table</h2>
+  
+  <div class="table-container" onclick="openModal('IP Address Classification', 'Class A: 1.0.0.0 – 126.255.255.255 | Large networks | 32 Total Bits | 8 Net Bits | 24 Host Bits\nClass B: 128.0.0.0 – 191.255.255.255 | Medium-sized networks | 32 Total Bits | 16 Net Bits | 16 Host Bits\nClass C: 192.0.0.0 – 223.255.255.255 | Small networks | 32 Total Bits | 24 Net Bits | 8 Host Bits\nClass D: 224.0.0.0 – 239.255.255.255 | Multicasting (no host assignment) | 32 Total Bits\nClass E: 240.0.0.0 – 255.255.255.255 | Reserved for research | 32 Total Bits')">
+    <table>
+      <thead>
+        <tr>
+          <th>Class</th>
+          <th>Range</th>
+          <th>Usage</th>
+          <th>Total Bits</th>
+          <th>Network Bits</th>
+          <th>Host Bits</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td>1.0.0.0 – 126.255.255.255</td><td>Large networks</td><td>32</td><td>8</td><td>24</td></tr>
+        <tr><td>B</td><td>128.0.0.0 – 191.255.255.255</td><td>Medium-sized networks</td><td>32</td><td>16</td><td>16</td></tr>
+        <tr><td>C</td><td>192.0.0.0 – 223.255.255.255</td><td>Small networks</td><td>32</td><td>24</td><td>8</td></tr>
+        <tr><td>D</td><td>224.0.0.0 – 239.255.255.255</td><td>Multicasting (no host assignment)</td><td>32</td><td>N/A</td><td>N/A</td></tr>
+        <tr><td>E</td><td>240.0.0.0 – 255.255.255.255</td><td>Reserved for research</td><td>32</td><td>N/A</td><td>N/A</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- MODAL POPUP CONTAINER -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <div class="modal-body" id="modalBody">Description...</div>
+    <button class="modal-btn" onclick="closeModal()">Close Focus View</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Hassan Minhal Raza</span> | CEH v13 Complete Module 01 Guide
+</footer>
+
+<script>
+// --- MATRIX CANVAS ANIMATION (RED & GREEN SYMBOLS) ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let letters = "0101010101010110010101100";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x = 0; x < columns; x++) drops[x] = Math.floor(Math.random() * -100);
+
+function draw(){
+  ctx.fillStyle = "rgba(3, 3, 3, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    let text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillStyle = (i % 5 === 0) ? "#ff2e2e" : "#00ff66";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// --- MODAL POPUP FOCUS LOGIC ---
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, bodyText) {
+  modalTitle.textContent = title;
+  modalBody.innerText = bodyText;
+  modalBackdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === modalBackdrop) {
+    closeModal();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>
